@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:Scheduler.ViewModels"
+             xmlns:models="clr-namespace:Scheduler.Models"
+             x:Class="Scheduler.Views.PayView"
+             x:DataType="viewmodels:PayViewModel"
+             Title="Pay">
+
+
+
+    <RefreshView IsRefreshing="{Binding IsRefreshing}"
+                 Command="{Binding RefreshCommand}">
+        <ScrollView>
+            <VerticalStackLayout Spacing="15" Margin="15">
+
+                <!-- 模块1: 雇主信息列表 -->
+                <Frame BackgroundColor="#007ACC"
+                       HasShadow="True"
+                       CornerRadius="12"
+                       Padding="20"
+                       HeightRequest="220">
+                    <Grid RowDefinitions="Auto,*">
+                        <!-- 标题 -->
+                        <Label Grid.Row="0"
+                               Text="{Binding EmployerDirectoryText}"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="White"
+                               Margin="0,0,0,15"/>
+
+                        <!-- 雇主列表 -->
+                        <CollectionView Grid.Row="1"
+                                        ItemsSource="{Binding Employers}"
+                                        BackgroundColor="Transparent"
+                                        EmptyView="{Binding NoEmployersFoundText}">
+                            <CollectionView.EmptyViewTemplate>
+                                <DataTemplate>
+                                    <Label Text="{Binding NoEmployersFoundText}"
+                                           TextColor="White"
+                                           FontSize="14"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center"/>
+                                </DataTemplate>
+                            </CollectionView.EmptyViewTemplate>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="models:Employer">
+                                    <Frame BackgroundColor="White"
+                                           CornerRadius="8"
+                                           Margin="0,3"
+                                           Padding="12"
+                                           HasShadow="False">
+                                        <Grid ColumnDefinitions="Auto,*,Auto">
+                                            <!-- 颜色标识 -->
+                                            <Frame Grid.Column="0"
+                                                   BackgroundColor="{Binding Color}"
+                                                   WidthRequest="30"
+                                                   HeightRequest="30"
+                                                   CornerRadius="15"
+                                                   HasShadow="False"
+                                                   VerticalOptions="Center"
+                                                   Margin="0,0,10,0"/>
+
+                                            <!-- 雇主信息 -->
+                                            <StackLayout Grid.Column="1" VerticalOptions="Center">
+                                                <Label Text="{Binding Name}"
+                                                       FontSize="14"
+                                                       FontAttributes="Bold"
+                                                       TextColor="#007ACC"/>
+                                                <Label Text="{Binding HourlyRate, StringFormat='${0:F2}/hour'}"
+                                                       FontSize="12"
+                                                       TextColor="Gray"/>
+                                                <Label Text="{Binding ContactInfo}"
+                                                       FontSize="10"
+                                                       TextColor="Gray"/>
+                                            </StackLayout>
+
+                                            <!-- 支付周期 -->
+                                            <Label Grid.Column="2"
+                                                   Text="{Binding PaymentCycleDays, StringFormat='{0}d'}"
+                                                   FontSize="12"
+                                                   TextColor="#007ACC"
+                                                   VerticalOptions="Center"/>
+                                        </Grid>
+                                    </Frame>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </Grid>
+                </Frame>
+
+                <!-- 模块2: 周/月收入切换 -->
+                <Frame BackgroundColor="#007ACC"
+                       HasShadow="True"
+                       CornerRadius="12"
+                       Padding="20"
+                       HeightRequest="180">
+                    <Grid RowDefinitions="Auto,*,Auto">
+                        <!-- 标题和切换按钮 -->
+                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                            <Label Grid.Column="0"
+                                   Text="{Binding CurrentPeriodText, StringFormat='{0} Income'}"
+                                   FontSize="18"
+                                   FontAttributes="Bold"
+                                   TextColor="White"/>
+                            <Button Grid.Column="1"
+                                    Text="{Binding ToggleText}"
+                                    BackgroundColor="White"
+                                    TextColor="#007ACC"
+                                    CornerRadius="15"
+                                    FontSize="10"
+                                    WidthRequest="60"
+                                    HeightRequest="30"
+                                    Command="{Binding TogglePeriodViewCommand}"/>
+                        </Grid>
+
+                        <!-- 收入信息 -->
+                        <StackLayout Grid.Row="1" VerticalOptions="Center">
+                            <Label Text="{Binding CurrentPeriodIncome, StringFormat='${0:F2}'}"
+                                   TextColor="White"
+                                   FontSize="24"
+                                   FontAttributes="Bold"
+                                   HorizontalOptions="Center"/>
+                            <Label Text="{Binding CurrentPeriodHours, StringFormat='{0:F1} hours worked'}"
+                                   TextColor="White"
+                                   FontSize="14"
+                                   HorizontalOptions="Center"/>
+                        </StackLayout>
+                    </Grid>
+                </Frame>
+
+                <!-- 模块3: 5年总收入 -->
+                <Frame BackgroundColor="#007ACC"
+                       HasShadow="True"
+                       CornerRadius="12"
+                       Padding="20"
+                       HeightRequest="200">
+                    <Grid RowDefinitions="Auto,*">
+                        <!-- 标题 -->
+                        <Label Grid.Row="0"
+                               Text="{Binding FiveYearIncomeHistoryText}"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="White"
+                               Margin="0,0,0,15"/>
+
+                        <!-- 年度收入列表 -->
+                        <CollectionView Grid.Row="1"
+                                        ItemsSource="{Binding YearlyIncomes}"
+                                        BackgroundColor="Transparent">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="viewmodels:YearlyIncomeItem">
+                                    <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                                        <Label Grid.Column="0"
+                                               Text="{Binding Year}"
+                                               TextColor="White"
+                                               FontSize="14"/>
+                                        <Label Grid.Column="1"
+                                               Text="{Binding Income, StringFormat='${0:F2}'}"
+                                               TextColor="White"
+                                               FontSize="14"
+                                               FontAttributes="Bold"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </Grid>
+                </Frame>
+
+                <!-- 模块4: 工资确认Todo List -->
+                <Frame BackgroundColor="#4CAF50"
+                       HasShadow="True"
+                       CornerRadius="12"
+                       Padding="20"
+                       HeightRequest="300">
+                    <Grid RowDefinitions="Auto,Auto,*">
+                        <!-- 标题 -->
+                        <Label Grid.Row="0"
+                               Text="{Binding PaymentTodoListText}"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="White"
+                               Margin="0,0,0,10"/>
+
+                        <!-- 统计信息 -->
+                        <Grid Grid.Row="1" ColumnDefinitions="*,*,*" Margin="0,0,0,15">
+                            <StackLayout Grid.Column="0">
+                                <Label Text="{Binding PendingText}"
+                                       TextColor="White"
+                                       FontSize="11"/>
+                                <Label Text="{Binding PendingCount}"
+                                       TextColor="White"
+                                       FontSize="16"
+                                       FontAttributes="Bold"/>
+                            </StackLayout>
+                            <StackLayout Grid.Column="1">
+                                <Label Text="{Binding ConfirmedText}"
+                                       TextColor="White"
+                                       FontSize="11"/>
+                                <Label Text="{Binding ConfirmedCount}"
+                                       TextColor="White"
+                                       FontSize="16"
+                                       FontAttributes="Bold"/>
+                            </StackLayout>
+                            <StackLayout Grid.Column="2">
+                                <Label Text="{Binding TotalIncomeText}"
+                                       TextColor="White"
+                                       FontSize="11"/>
+                                <Label Text="{Binding TotalConfirmedIncome, StringFormat='${0:F0}'}"
+                                       TextColor="White"
+                                       FontSize="14"
+                                       FontAttributes="Bold"/>
+                            </StackLayout>
+                        </Grid>
+
+                        <!-- Todo List -->
+                        <CollectionView Grid.Row="2"
+                                        ItemsSource="{Binding PaymentTodoItems}"
+                                        BackgroundColor="Transparent"
+                                        EmptyView="{Binding NoPaymentRecordsText}">
+                            <CollectionView.EmptyViewTemplate>
+                                <DataTemplate>
+                                    <Label Text="{Binding NoPaymentRecordsText}"
+                                           TextColor="White"
+                                           FontSize="14"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center"/>
+                                </DataTemplate>
+                            </CollectionView.EmptyViewTemplate>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="viewmodels:PaymentTodoItem">
+                                    <Frame BackgroundColor="{Binding BackgroundColor}"
+                                           CornerRadius="8"
+                                           Margin="0,3"
+                                           Padding="12"
+                                           HasShadow="False">
+                                        <Grid ColumnDefinitions="Auto,*,Auto">
+                                            <!-- 复选框 -->
+                                            <CheckBox Grid.Column="0"
+                                                      IsChecked="{Binding IsConfirmed}"
+                                                      Color="#4CAF50"
+                                                      VerticalOptions="Center">
+                                                <CheckBox.GestureRecognizers>
+                                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:PayViewModel}}, Path=TogglePaymentConfirmationCommand}"
+                                                                          CommandParameter="{Binding .}"/>
+                                                </CheckBox.GestureRecognizers>
+                                            </CheckBox>
+
+                                            <!-- 支付信息 -->
+                                            <StackLayout Grid.Column="1" VerticalOptions="Center" Margin="10,0,0,0">
+                                                <Label Text="{Binding DisplayText}"
+                                                       FontSize="14"
+                                                       FontAttributes="Bold"
+                                                       TextColor="{Binding TextColor}"
+                                                       TextDecorations="{Binding TextDecoration}"/>
+                                                <Label Text="{Binding PeriodText}"
+                                                       FontSize="12"
+                                                       TextColor="Gray"/>
+                                                <Label Text="{Binding HoursText}"
+                                                       FontSize="11"
+                                                       TextColor="Gray"/>
+                                            </StackLayout>
+
+                                            <!-- 状态指示器 -->
+                                            <Label Grid.Column="2"
+                                                   Text="{Binding StatusText}"
+                                                   FontSize="12"
+                                                   TextColor="{Binding TextColor}"
+                                                   VerticalOptions="Center"/>
+                                        </Grid>
+                                    </Frame>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </Grid>
+                </Frame>
+
+                <!-- 加载指示器 -->
+                <ActivityIndicator IsVisible="{Binding IsBusy}"
+                                   IsRunning="{Binding IsBusy}"
+                                   Color="#007ACC"
+                                   VerticalOptions="Center"
+                                   HorizontalOptions="Center"
+                                   Margin="20"/>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="Scheduler.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:local="clr-namespace:Scheduler.Views"
+    xmlns:v="clr-namespace:Scheduler"
+    Title="Scheduler">
+
+    <!-- 登录页面（初始页面） -->
+    <ShellContent
+        Title="Login"
+        Route="Login"
+        ContentTemplate="{DataTemplate local:LoginView}"
+        Shell.FlyoutBehavior="Disabled"
+        Shell.TabBarIsVisible="False"/>
+
+    <!-- 主应用Tab导航（登录后显示） -->
+    <TabBar Route="Main">
+        <ShellContent
+            Title="Home"
+            Route="Home"
+            ContentTemplate="{DataTemplate local:HomeView}"
+            Icon="Homeicon.png"/>
+        <ShellContent
+            Title="Calendar"
+            Route="Calendar"
+            ContentTemplate="{DataTemplate local:CalendarView}"
+            Icon="Calendaricon.png"/>
+        <ShellContent
+            Title="Log"
+            Route="Log"
+            ContentTemplate="{DataTemplate local:LogView}"
+            Icon="Logicon.png"/>
+        <ShellContent
+            Title="Pay"
+            Route="Pay"
+            ContentTemplate="{DataTemplate local:PayView}"
+            Icon="Payicon.png"/>
+        <ShellContent
+            Title="Settings"
+            Route="Settings"
+            ContentTemplate="{DataTemplate local:SetView}"
+            Icon="seticon.png"/>
+    </TabBar>
+</Shell>

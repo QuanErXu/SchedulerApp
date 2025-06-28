@@ -1,0 +1,375 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  
+  <!-- Settings Page -->
+  <data name="Settings" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>编辑</value>
+  </data>
+  <data name="WorkSettings" xml:space="preserve">
+    <value>工作设置</value>
+  </data>
+  <data name="LogConfirmation" xml:space="preserve">
+    <value>工作记录确认</value>
+  </data>
+  <data name="LogConfirmationDesc" xml:space="preserve">
+    <value>启用工作记录确认功能</value>
+  </data>
+  <data name="PayConfirmation" xml:space="preserve">
+    <value>工资确认</value>
+  </data>
+  <data name="PayConfirmationDesc" xml:space="preserve">
+    <value>启用工资确认功能</value>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>通知提醒</value>
+  </data>
+  <data name="WorkReminders" xml:space="preserve">
+    <value>工作提醒</value>
+  </data>
+  <data name="WorkRemindersDesc" xml:space="preserve">
+    <value>在班次开始前接收通知</value>
+  </data>
+  <data name="BreakReminders" xml:space="preserve">
+    <value>休息提醒</value>
+  </data>
+  <data name="BreakRemindersDesc" xml:space="preserve">
+    <value>在工作期间提醒休息</value>
+  </data>
+  <data name="PaymentNotifications" xml:space="preserve">
+    <value>工资通知</value>
+  </data>
+  <data name="PaymentNotificationsDesc" xml:space="preserve">
+    <value>接收工资确认相关通知</value>
+  </data>
+  <data name="DisplayTime" xml:space="preserve">
+    <value>显示与时间</value>
+  </data>
+  <data name="TimeZone" xml:space="preserve">
+    <value>时区</value>
+  </data>
+  <data name="TimeFormat" xml:space="preserve">
+    <value>时间格式</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>语言</value>
+  </data>
+  <data name="SystemIntegration" xml:space="preserve">
+    <value>系统集成</value>
+  </data>
+  <data name="AlarmSettings" xml:space="preserve">
+    <value>闹钟设置</value>
+  </data>
+  <data name="AlarmSettingsDesc" xml:space="preserve">
+    <value>链接到手机闹钟应用</value>
+  </data>
+  <data name="ExportToCalendar" xml:space="preserve">
+    <value>导出到日历</value>
+  </data>
+  <data name="ExportToCalendarDesc" xml:space="preserve">
+    <value>与系统日历同步</value>
+  </data>
+  <data name="DataManagement" xml:space="preserve">
+    <value>数据管理</value>
+  </data>
+  <data name="ExportData" xml:space="preserve">
+    <value>导出数据</value>
+  </data>
+  <data name="ExportDataDesc" xml:space="preserve">
+    <value>将工作数据导出到文件</value>
+  </data>
+  <data name="BackupSync" xml:space="preserve">
+    <value>备份与同步</value>
+  </data>
+  <data name="BackupSyncDesc" xml:space="preserve">
+    <value>云备份设置</value>
+  </data>
+  <data name="AboutApp" xml:space="preserve">
+    <value>关于应用</value>
+  </data>
+  <data name="Version" xml:space="preserve">
+    <value>版本 {0}</value>
+  </data>
+  
+  <!-- Messages -->
+  <data name="SettingsUpdated" xml:space="preserve">
+    <value>设置已更新</value>
+  </data>
+  <data name="NotificationSettings" xml:space="preserve">
+    <value>通知设置</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>已启用</value>
+  </data>
+  <data name="Disabled" xml:space="preserve">
+    <value>已禁用</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="SelectTimeZone" xml:space="preserve">
+    <value>选择时区</value>
+  </data>
+  <data name="SelectLanguage" xml:space="preserve">
+    <value>选择语言</value>
+  </data>
+  <data name="English" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Chinese" xml:space="preserve">
+    <value>中文</value>
+  </data>
+  <data name="Hour24" xml:space="preserve">
+    <value>24小时制</value>
+  </data>
+  <data name="Hour12" xml:space="preserve">
+    <value>12小时制</value>
+  </data>
+
+  <!-- Employer Management -->
+  <data name="EmployerManagement" xml:space="preserve">
+    <value>雇主管理</value>
+  </data>
+  <data name="AddEmployer" xml:space="preserve">
+    <value>新增雇主</value>
+  </data>
+  <data name="EditEmployer" xml:space="preserve">
+    <value>编辑雇主</value>
+  </data>
+  <data name="ViewAllEmployers" xml:space="preserve">
+    <value>查看所有雇主</value>
+  </data>
+  <data name="EmployerName" xml:space="preserve">
+    <value>雇主姓名</value>
+  </data>
+  <data name="EmployerNameRequired" xml:space="preserve">
+    <value>雇主姓名 *</value>
+  </data>
+  <data name="ContactInfo" xml:space="preserve">
+    <value>联系方式</value>
+  </data>
+  <data name="WorkLocation" xml:space="preserve">
+    <value>工作地点</value>
+  </data>
+  <data name="HourlyRate" xml:space="preserve">
+    <value>时薪 ($/小时)</value>
+  </data>
+  <data name="HourlyRateRequired" xml:space="preserve">
+    <value>时薪 ($/小时) *</value>
+  </data>
+  <data name="OvertimeMultiplier" xml:space="preserve">
+    <value>加班费倍率</value>
+  </data>
+  <data name="PaymentCycle" xml:space="preserve">
+    <value>支付周期 (天)</value>
+  </data>
+  <data name="IdentificationColor" xml:space="preserve">
+    <value>标识颜色</value>
+  </data>
+  <data name="EmploymentStatus" xml:space="preserve">
+    <value>在职状态</value>
+  </data>
+  <data name="Notes" xml:space="preserve">
+    <value>备注信息</value>
+  </data>
+  <data name="BasicInfo" xml:space="preserve">
+    <value>基本信息</value>
+  </data>
+  <data name="SalaryInfo" xml:space="preserve">
+    <value>薪资信息</value>
+  </data>
+  <data name="DisplaySettings" xml:space="preserve">
+    <value>显示设置</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>刷新</value>
+  </data>
+  <data name="ReturnHome" xml:space="preserve">
+    <value>返回Home</value>
+  </data>
+  <data name="NoEmployersFound" xml:space="preserve">
+    <value>暂无雇主信息</value>
+  </data>
+  <data name="AddFirstEmployer" xml:space="preserve">
+    <value>点击"新增雇主"按钮添加第一个雇主</value>
+  </data>
+  <data name="SearchEmployers" xml:space="preserve">
+    <value>搜索雇主姓名、联系方式或工作地点...</value>
+  </data>
+  <data name="FillEmployerInfo" xml:space="preserve">
+    <value>填写雇主基本信息</value>
+  </data>
+  <data name="EnterEmployerName" xml:space="preserve">
+    <value>请输入雇主姓名</value>
+  </data>
+  <data name="EnterContactInfo" xml:space="preserve">
+    <value>电话、邮箱或其他联系方式</value>
+  </data>
+  <data name="EnterWorkLocation" xml:space="preserve">
+    <value>请输入工作地点</value>
+  </data>
+  <data name="EnterNotes" xml:space="preserve">
+    <value>请输入备注信息...</value>
+  </data>
+
+  <!-- Validation Messages -->
+  <data name="ValidationFailed" xml:space="preserve">
+    <value>验证失败</value>
+  </data>
+  <data name="PleaseEnterEmployerName" xml:space="preserve">
+    <value>请输入雇主姓名</value>
+  </data>
+  <data name="PleaseEnterValidHourlyRate" xml:space="preserve">
+    <value>请输入有效的时薪</value>
+  </data>
+  <data name="PleaseEnterValidOvertimeMultiplier" xml:space="preserve">
+    <value>请输入有效的加班费倍率</value>
+  </data>
+  <data name="PleaseEnterValidPaymentCycle" xml:space="preserve">
+    <value>请输入有效的支付周期天数</value>
+  </data>
+
+  <!-- Success Messages -->
+  <data name="SaveSuccess" xml:space="preserve">
+    <value>保存成功</value>
+  </data>
+  <data name="EmployerInfoUpdated" xml:space="preserve">
+    <value>雇主信息已更新</value>
+  </data>
+  <data name="NewEmployerAdded" xml:space="preserve">
+    <value>新雇主已添加</value>
+  </data>
+  <data name="DeleteSuccess" xml:space="preserve">
+    <value>删除成功</value>
+  </data>
+  <data name="EmployerDeleted" xml:space="preserve">
+    <value>雇主 "{0}" 已删除</value>
+  </data>
+
+  <!-- Error Messages -->
+  <data name="SaveFailed" xml:space="preserve">
+    <value>保存失败</value>
+  </data>
+  <data name="LoadFailed" xml:space="preserve">
+    <value>加载失败</value>
+  </data>
+  <data name="DeleteFailed" xml:space="preserve">
+    <value>删除失败</value>
+  </data>
+  <data name="InitializationFailed" xml:space="preserve">
+    <value>初始化失败</value>
+  </data>
+
+  <!-- Confirmation Dialogs -->
+  <data name="ConfirmDelete" xml:space="preserve">
+    <value>确认删除</value>
+  </data>
+  <data name="ConfirmDeleteEmployer" xml:space="preserve">
+    <value>确定要删除雇主 "{0}" 吗？
+
+注意：这将会软删除该雇主，相关的班次和工作记录将保留。</value>
+  </data>
+
+  <!-- Pay Page Employer Directory -->
+  <data name="EmployerDirectory" xml:space="preserve">
+    <value>雇主目录</value>
+  </data>
+  <data name="NoEmployersFoundInPay" xml:space="preserve">
+    <value>未找到雇主</value>
+  </data>
+  <data name="UnknownEmployer" xml:space="preserve">
+    <value>未知雇主</value>
+  </data>
+
+  <!-- Pay Page Additional Texts -->
+  <data name="FiveYearIncomeHistory" xml:space="preserve">
+    <value>5年收入历史</value>
+  </data>
+  <data name="PaymentTodoList" xml:space="preserve">
+    <value>工资确认清单</value>
+  </data>
+  <data name="Pending" xml:space="preserve">
+    <value>待确认</value>
+  </data>
+  <data name="Confirmed" xml:space="preserve">
+    <value>已确认</value>
+  </data>
+  <data name="TotalIncome" xml:space="preserve">
+    <value>总收入</value>
+  </data>
+  <data name="NoPaymentRecords" xml:space="preserve">
+    <value>暂无支付记录</value>
+  </data>
+  <data name="Toggle" xml:space="preserve">
+    <value>切换</value>
+  </data>
+</root>

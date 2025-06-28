@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:Scheduler.ViewModels"
+             xmlns:models="clr-namespace:Scheduler.Models"
+             x:Class="Scheduler.Views.AllEmployer"
+             x:DataType="viewmodels:AllEmployerViewModel"
+             Title="雇主管理"
+             BackgroundColor="#F8F9FA">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        
+        <!-- 顶部搜索和操作区域 -->
+        <Frame Grid.Row="0"
+               BackgroundColor="#007ACC"
+               HasShadow="True"
+               CornerRadius="0"
+               Padding="20">
+            <VerticalStackLayout Spacing="15">
+                <!-- 页面标题 -->
+                <Label Text="雇主管理"
+                       FontSize="24"
+                       FontAttributes="Bold"
+                       TextColor="White"
+                       HorizontalOptions="Center"/>
+
+                <!-- 搜索框 -->
+                <Frame BackgroundColor="White"
+                       CornerRadius="25"
+                       Padding="15,10"
+                       HasShadow="False">
+                    <Entry Text="{Binding SearchText}"
+                           Placeholder="搜索雇主姓名、联系方式或工作地点..."
+                           BackgroundColor="Transparent"
+                           TextColor="#333"
+                           PlaceholderColor="#999"
+                           IsEnabled="True"
+                           IsReadOnly="False"
+                           Keyboard="Default"
+                           ReturnType="Search"
+                           ClearButtonVisibility="WhileEditing"
+                           x:Name="SearchEntry"/>
+                </Frame>
+
+                <!-- 操作按钮行 -->
+                <HorizontalStackLayout Spacing="10" 
+                                       HorizontalOptions="Center">
+                    <!-- 新增雇主按钮 -->
+                    <Button Text="新增雇主"
+                            Command="{Binding AddEmployerCommand}"
+                            BackgroundColor="#28A745"
+                            TextColor="White"
+                            FontSize="14"
+                            FontAttributes="Bold"
+                            WidthRequest="100"
+                            HeightRequest="40"
+                            CornerRadius="20"/>
+
+                    <!-- 刷新按钮 -->
+                    <Button Text="刷新"
+                            Command="{Binding RefreshCommand}"
+                            BackgroundColor="#17A2B8"
+                            TextColor="White"
+                            FontSize="14"
+                            WidthRequest="80"
+                            HeightRequest="40"
+                            CornerRadius="20"/>
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </Frame>
+
+        <!-- 雇主列表区域 -->
+        <RefreshView Grid.Row="1"
+                     IsRefreshing="{Binding IsBusy}"
+                     Command="{Binding RefreshCommand}">
+            
+            <!-- 空状态显示 -->
+            <StackLayout IsVisible="{Binding HasEmployers, Converter={StaticResource InverseBoolConverter}}"
+                         VerticalOptions="CenterAndExpand"
+                         HorizontalOptions="CenterAndExpand"
+                         Spacing="20"
+                         Margin="40">
+                <Label Text="📋"
+                       FontSize="60"
+                       HorizontalOptions="Center"/>
+                <Label Text="暂无雇主信息"
+                       FontSize="18"
+                       FontAttributes="Bold"
+                       TextColor="#6C757D"
+                       HorizontalOptions="Center"/>
+                <Label Text="点击'新增雇主'按钮添加第一个雇主"
+                       FontSize="14"
+                       TextColor="#6C757D"
+                       HorizontalOptions="Center"/>
+            </StackLayout>
+
+            <!-- 雇主列表 -->
+            <CollectionView ItemsSource="{Binding Employers}"
+                            SelectedItem="{Binding SelectedEmployer}"
+                            SelectionMode="Single"
+                            IsVisible="{Binding HasEmployers}"
+                            Margin="10,0">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Employer">
+                        <Frame BackgroundColor="White"
+                               HasShadow="True"
+                               CornerRadius="12"
+                               Padding="15"
+                               Margin="5">
+                            <Grid ColumnDefinitions="Auto,*,Auto" 
+                                  RowDefinitions="Auto,Auto,Auto"
+                                  ColumnSpacing="15"
+                                  RowSpacing="8">
+
+                                <!-- 颜色标识 -->
+                                <Frame Grid.Column="0" 
+                                       Grid.RowSpan="3"
+                                       BackgroundColor="{Binding Color}"
+                                       WidthRequest="8"
+                                       CornerRadius="4"
+                                       HasShadow="False"
+                                       Padding="0"
+                                       VerticalOptions="FillAndExpand"/>
+
+                                <!-- 雇主姓名 -->
+                                <Label Grid.Column="1" 
+                                       Grid.Row="0"
+                                       Text="{Binding Name}"
+                                       FontSize="18"
+                                       FontAttributes="Bold"
+                                       TextColor="#333"/>
+
+                                <!-- 联系方式 -->
+                                <Label Grid.Column="1" 
+                                       Grid.Row="1"
+                                       Text="{Binding ContactInfo}"
+                                       FontSize="14"
+                                       TextColor="#666"
+                                       IsVisible="{Binding ContactInfo, Converter={StaticResource StringToBoolConverter}}"/>
+
+                                <!-- 工作地点和时薪 -->
+                                <HorizontalStackLayout Grid.Column="1" 
+                                                       Grid.Row="2"
+                                                       Spacing="15">
+                                    <Label Text="{Binding WorkLocation}"
+                                           FontSize="12"
+                                           TextColor="#666"
+                                           IsVisible="{Binding WorkLocation, Converter={StaticResource StringToBoolConverter}}"/>
+                                    <Label Text="{Binding HourlyRate, StringFormat='${0:F2}/小时'}"
+                                           FontSize="12"
+                                           FontAttributes="Bold"
+                                           TextColor="#007ACC"/>
+                                </HorizontalStackLayout>
+
+                                <!-- 在职状态指示器 -->
+                                <Frame Grid.Column="2" 
+                                       Grid.RowSpan="3"
+                                       BackgroundColor="{Binding IsActive, Converter={StaticResource BoolToColorConverter}}"
+                                       WidthRequest="12"
+                                       HeightRequest="12"
+                                       CornerRadius="6"
+                                       HasShadow="False"
+                                       Padding="0"
+                                       VerticalOptions="Center"/>
+                            </Grid>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+
+        <!-- 底部操作按钮区域 -->
+        <Frame Grid.Row="2"
+               BackgroundColor="White"
+               HasShadow="True"
+               CornerRadius="0"
+               Padding="20">
+            <HorizontalStackLayout Spacing="15" 
+                                   HorizontalOptions="Center">
+                
+                <!-- 编辑按钮 -->
+                <Button Text="编辑"
+                        Command="{Binding EditEmployerCommand}"
+                        BackgroundColor="#FFC107"
+                        TextColor="White"
+                        FontSize="14"
+                        FontAttributes="Bold"
+                        WidthRequest="80"
+                        HeightRequest="45"
+                        CornerRadius="22"
+                        IsEnabled="{Binding CanEdit}"/>
+
+                <!-- 删除按钮 -->
+                <Button Text="删除"
+                        Command="{Binding DeleteEmployerCommand}"
+                        BackgroundColor="#DC3545"
+                        TextColor="White"
+                        FontSize="14"
+                        FontAttributes="Bold"
+                        WidthRequest="80"
+                        HeightRequest="45"
+                        CornerRadius="22"
+                        IsEnabled="{Binding CanDelete}"/>
+
+                <!-- 返回Home按钮 -->
+                <Button Text="返回Home"
+                        Command="{Binding GoToHomeCommand}"
+                        BackgroundColor="#6C757D"
+                        TextColor="White"
+                        FontSize="14"
+                        FontAttributes="Bold"
+                        WidthRequest="100"
+                        HeightRequest="45"
+                        CornerRadius="22"/>
+            </HorizontalStackLayout>
+        </Frame>
+
+        <!-- 加载指示器 -->
+        <ActivityIndicator Grid.Row="1"
+                           IsVisible="{Binding IsBusy}"
+                           IsRunning="{Binding IsBusy}"
+                           Color="#007ACC"
+                           VerticalOptions="Center"
+                           HorizontalOptions="Center"/>
+    </Grid>
+</ContentPage>

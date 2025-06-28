@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:system="clr-namespace:System;assembly=netstandard"
+             x:Class="Scheduler.Views.CalendarView"
+             Title="{Binding Title}">
+
+    <RefreshView IsRefreshing="{Binding IsRefreshing}"
+                 Command="{Binding RefreshCommand}">
+        <ScrollView>
+            <VerticalStackLayout Padding="16" Spacing="16">
+
+
+
+                <Frame BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#374151}"
+       HasShadow="True" CornerRadius="12" Padding="12">
+                    <!-- 使用两行Grid布局，将按钮分为两排显示 -->
+                    <Grid RowDefinitions="Auto,Auto"
+          RowSpacing="8">
+
+                        <!-- 第一行按钮区域 - 显示4个按钮 -->
+                        <Grid Grid.Row="0"
+              ColumnDefinitions="Auto,*,Auto,Auto"
+              ColumnSpacing="8">
+
+                            <!-- 上一页按钮 -->
+                            <Button Grid.Column="0"
+                    Text="&lt;"
+                    BackgroundColor="#6B7280"
+                    TextColor="White"
+                    WidthRequest="40"
+                    HeightRequest="40"
+                    FontSize="16"
+                    Command="{Binding NavigatePreviousCommand}"/>
+
+                            <!-- 视图模式切换按钮 -->
+                            <Button Grid.Column="1"
+                    Text="{Binding ViewMode, StringFormat='{0} View'}"
+                    BackgroundColor="#3B82F6"
+                    TextColor="White"
+                    FontSize="14"
+                    Command="{Binding SwitchViewModeCommand}"/>
+
+                            <!-- 下一页按钮 -->
+                            <Button Grid.Column="2"
+                    Text="&gt;"
+                    BackgroundColor="#6B7280"
+                    TextColor="White"
+                    WidthRequest="40"
+                    HeightRequest="40"
+                    FontSize="16"
+                    Command="{Binding NavigateNextCommand}"/>
+
+                            <!-- 今天按钮 -->
+                            <Button Grid.Column="3"
+                    Text="Today"
+                    BackgroundColor="#3B82F6"
+                    TextColor="White"
+                    FontSize="14"
+                    Command="{Binding GoToTodayCommand}"/>
+                        </Grid>
+
+                        <!-- 第二行按钮区域 - 显示3个按钮 -->
+                        <Grid Grid.Row="1"
+              ColumnDefinitions="*,Auto,Auto"
+              ColumnSpacing="8">
+
+                            <!-- 添加班次按钮 -->
+                            <Button Grid.Column="0"
+                    Text="Add Shift"
+                    BackgroundColor="#10B981"
+                    TextColor="White"
+                    FontSize="14"
+                    Command="{Binding AddShiftCommand}"/>
+
+                            <!-- 添加雇主按钮 -->
+                            <Button Grid.Column="1"
+                    Text="Add Employer"
+                    BackgroundColor="#8B5CF6"
+                    TextColor="White"
+                    FontSize="14"
+                    Command="{Binding AddEmployerCommand}"/>
+
+                            <!-- 占位按钮，用于保持与第一行对齐 -->
+                            <Button Grid.Column="2"
+                    Text=""
+                    BackgroundColor="Transparent"
+                    IsEnabled="False"
+                    WidthRequest="40" />
+                        </Grid>
+                    </Grid>
+                </Frame>
+
+                <!-- Date Title -->
+                <Label Text="{Binding DisplayTitle}"
+                       FontSize="24"
+                       FontAttributes="Bold"
+                       HorizontalOptions="Center"
+                       TextColor="{AppThemeBinding Light=#1F2937, Dark=#F9FAFB}"/>
+
+                <!-- Month View -->
+                <Frame BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#374151}"
+                       HasShadow="True"
+                       CornerRadius="12"
+                       IsVisible="{Binding IsMonthView}">
+                    <VerticalStackLayout Spacing="8">
+
+                        <!-- Day Headers -->
+                        <Grid ColumnDefinitions="*,*,*,*,*,*,*" ColumnSpacing="4">
+                            <Label Grid.Column="0" Text="Sun" FontAttributes="Bold" HorizontalOptions="Center"
+                                   TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"/>
+                            <Label Grid.Column="1" Text="Mon" FontAttributes="Bold" HorizontalOptions="Center"
+                                   TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"/>
+                            <Label Grid.Column="2" Text="Tue" FontAttributes="Bold" HorizontalOptions="Center"
+                                   TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"/>
+                            <Label Grid.Column="3" Text="Wed" FontAttributes="Bold" HorizontalOptions="Center"
+                                   TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"/>
+                            <Label Grid.Column="4" Text="Thu" FontAttributes="Bold" HorizontalOptions="Center"
+                                   TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"/>
+                            <Label Grid.Column="5" Text="Fri" FontAttributes="Bold" HorizontalOptions="Center"
+                                   TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"/>
+                            <Label Grid.Column="6" Text="Sat" FontAttributes="Bold" HorizontalOptions="Center"
+                                   TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"/>
+                        </Grid>
+
+                        <!-- Calendar Days Grid -->
+                        <CollectionView ItemsSource="{Binding CalendarDays}">
+                            <CollectionView.ItemsLayout>
+                                <GridItemsLayout Orientation="Vertical" Span="7" />
+                            </CollectionView.ItemsLayout>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Stroke="{AppThemeBinding Light=#E5E7EB, Dark=#4B5563}"
+                                            StrokeThickness="1"
+                                            HeightRequest="60">
+                                        <VerticalStackLayout Padding="4" Spacing="2">
+                                            <!-- Day Number -->
+                                            <Label Text="{Binding DayNumber}"
+                                                   FontSize="14"
+                                                   HorizontalOptions="Start"
+                                                   TextColor="{AppThemeBinding Light=#1F2937, Dark=#F9FAFB}"/>
+
+                                            <!-- Shift Indicators -->
+                                            <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start"
+                                                        BindableLayout.ItemsSource="{Binding Shifts}">
+                                                <BindableLayout.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Ellipse Fill="#3B82F6"
+                                                                 WidthRequest="6"
+                                                                 HeightRequest="6"
+                                                                 Margin="1"/>
+                                                    </DataTemplate>
+                                                </BindableLayout.ItemTemplate>
+                                            </FlexLayout>
+
+                                            <!-- Conflict Indicator -->
+                                            <Label Text="⚠️"
+                                                   FontSize="12"
+                                                   HorizontalOptions="End"
+                                                   VerticalOptions="End"
+                                                   IsVisible="{Binding HasConflicts}"/>
+                                        </VerticalStackLayout>
+
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.AddShiftCommand}"/>
+                                        </Border.GestureRecognizers>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- Week View -->
+                <Frame BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#374151}"
+                       HasShadow="True"
+                       CornerRadius="12"
+                       IsVisible="{Binding IsWeekView}">
+                    <VerticalStackLayout Spacing="12">
+
+                        <!-- Week Day Headers -->
+                        <Grid ColumnDefinitions="60,*,*,*,*,*,*,*" ColumnSpacing="4">
+                            <Label Grid.Column="0" Text="Time" FontAttributes="Bold" HorizontalOptions="Center"
+                                   TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"/>
+                            <Label Grid.Column="1" Text="Sun" FontAttributes="Bold" HorizontalOptions="Center"
+                                   TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"/>
+                            <Label Grid.Column="2" Text="Mon" FontAttributes="Bold" HorizontalOptions="Center"
+                                   TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"/>
+                            <Label Grid.Column="3" Text="Tue" FontAttributes="Bold" HorizontalOptions="Center"
+                                   TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"/>
+                            <Label Grid.Column="4" Text="Wed" FontAttributes="Bold" HorizontalOptions="Center"
+                                   TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"/>
+                            <Label Grid.Column="5" Text="Thu" FontAttributes="Bold" HorizontalOptions="Center"
+                                   TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"/>
+                            <Label Grid.Column="6" Text="Fri" FontAttributes="Bold" HorizontalOptions="Center"
+                                   TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"/>
+                            <Label Grid.Column="7" Text="Sat" FontAttributes="Bold" HorizontalOptions="Center"
+                                   TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"/>
+                        </Grid>
+
+                        <!-- Week Shifts List -->
+                        <CollectionView ItemsSource="{Binding WeekShifts}">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Frame Margin="0,4"
+                                           Padding="12"
+                                           CornerRadius="8"
+                                           BackgroundColor="#3B82F6"
+                                           HasShadow="False">
+                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                                            <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                                <Label FontAttributes="Bold"
+                                                       FontSize="16"
+                                                       TextColor="White">
+                                                    <Label.Text>
+                                                        <MultiBinding StringFormat="{}{0:ddd MMM dd} - {1:HH:mm} to {2:HH:mm}">
+                                                            <Binding Path="StartTime"/>
+                                                            <Binding Path="StartTime"/>
+                                                            <Binding Path="EndTime"/>
+                                                        </MultiBinding>
+                                                    </Label.Text>
+                                                </Label>
+                                                <Label Text="{Binding Description}"
+                                                       FontSize="14"
+                                                       TextColor="White"/>
+                                                <Label Text="{Binding Location}"
+                                                       FontSize="12"
+                                                       TextColor="#E5E7EB"/>
+                                            </VerticalStackLayout>
+
+                                            <Button Grid.Column="1"
+                                                    Text="Edit"
+                                                    BackgroundColor="#10B981"
+                                                    TextColor="White"
+                                                    FontSize="12"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.EditShiftCommand}"
+                                                    CommandParameter="{Binding .}"/>
+
+                                            <Button Grid.Column="2"
+                                                    Text="Delete"
+                                                    BackgroundColor="#EF4444"
+                                                    TextColor="White"
+                                                    FontSize="12"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DeleteShiftCommand}"
+                                                    CommandParameter="{Binding .}"/>
+                                        </Grid>
+                                    </Frame>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+
+                        <Label Text="No shifts scheduled for this week"
+                               HorizontalOptions="Center"
+                               TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"
+                               IsVisible="{Binding WeekShifts.Count, Converter={StaticResource CountToBoolConverter}}"/>
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- Day View -->
+                <Frame BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#374151}"
+                       HasShadow="True"
+                       CornerRadius="12"
+                       IsVisible="{Binding IsDayView}">
+                    <VerticalStackLayout Spacing="8">
+
+                        <!-- Current Time Indicator -->
+                        <Frame BackgroundColor="#3B82F6"
+                               Padding="8"
+                               CornerRadius="6"
+                               HasShadow="False">
+                            <Label FontAttributes="Bold"
+                                   FontSize="16"
+                                   TextColor="White"
+                                   HorizontalOptions="Center">
+                                <Label.Text>
+                                    <MultiBinding StringFormat="Current Time: {0:HH:mm}">
+                                        <Binding Source="{x:Static system:DateTime.Now}"/>
+                                    </MultiBinding>
+                                </Label.Text>
+                            </Label>
+                        </Frame>
+
+                        <!-- 24-Hour Timeline -->
+                        <ScrollView>
+                            <CollectionView ItemsSource="{Binding DayTimeline}">
+                                <CollectionView.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Padding="8" ColumnDefinitions="80,*" ColumnSpacing="12">
+
+                                            <!-- Time Label -->
+                                            <VerticalStackLayout Grid.Column="0"
+                                                                 VerticalOptions="Start">
+                                                <Label Text="{Binding TimeLabel}"
+                                                       FontSize="14"
+                                                       FontAttributes="{Binding IsCurrentHour, Converter={StaticResource BoolToFontAttributesConverter}}"
+                                                       TextColor="{Binding IsCurrentHour, Converter={StaticResource BoolToCurrentHourColorConverter}}"
+                                                       HorizontalOptions="Center"/>
+
+                                                <!-- Current Hour Indicator -->
+                                                <BoxView BackgroundColor="#3B82F6"
+                                                         WidthRequest="40"
+                                                         HeightRequest="2"
+                                                         HorizontalOptions="Center"
+                                                         IsVisible="{Binding IsCurrentHour}"/>
+                                            </VerticalStackLayout>
+
+                                            <!-- Hour Content -->
+                                            <VerticalStackLayout Grid.Column="1" Spacing="4">
+
+                                                <!-- Hour Separator Line -->
+                                                <BoxView BackgroundColor="{AppThemeBinding Light=#E5E7EB, Dark=#4B5563}"
+                                                         HeightRequest="1"
+                                                         HorizontalOptions="Fill"/>
+
+                                                <!-- Shifts in this hour -->
+                                                <CollectionView ItemsSource="{Binding Shifts}">
+                                                    <CollectionView.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Frame Margin="0,2"
+                                                                   Padding="8"
+                                                                   CornerRadius="6"
+                                                                   BackgroundColor="#10B981"
+                                                                   HasShadow="False">
+                                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                                    <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                                                        <Label FontAttributes="Bold"
+                                                                               FontSize="14"
+                                                                               TextColor="White">
+                                                                            <Label.Text>
+                                                                                <MultiBinding StringFormat="{}{0:HH:mm} - {1:HH:mm}">
+                                                                                    <Binding Path="StartTime"/>
+                                                                                    <Binding Path="EndTime"/>
+                                                                                </MultiBinding>
+                                                                            </Label.Text>
+                                                                        </Label>
+                                                                        <Label Text="{Binding Description}"
+                                                                               FontSize="12"
+                                                                               TextColor="White"/>
+                                                                        <Label Text="{Binding Location}"
+                                                                               FontSize="10"
+                                                                               TextColor="#E5E7EB"/>
+                                                                    </VerticalStackLayout>
+
+                                                                    <Button Grid.Column="1"
+                                                                            Text="Edit"
+                                                                            BackgroundColor="#3B82F6"
+                                                                            TextColor="White"
+                                                                            FontSize="10"
+                                                                            WidthRequest="50"
+                                                                            HeightRequest="30"
+                                                                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.EditShiftCommand}"
+                                                                            CommandParameter="{Binding .}"/>
+                                                                </Grid>
+                                                            </Frame>
+                                                        </DataTemplate>
+                                                    </CollectionView.ItemTemplate>
+                                                </CollectionView>
+
+                                                <!-- Empty hour space -->
+                                                <BoxView HeightRequest="40"
+                                                         BackgroundColor="Transparent"
+                                                         IsVisible="{Binding HasShifts, Converter={StaticResource InverseBoolConverter}}"/>
+                                            </VerticalStackLayout>
+                                        </Grid>
+                                    </DataTemplate>
+                                </CollectionView.ItemTemplate>
+                            </CollectionView>
+                        </ScrollView>
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- Bottom Action Bar -->
+                <Frame BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#374151}"
+                       HasShadow="True" CornerRadius="12" Padding="12">
+                    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="12">
+
+                        <!-- Conflicts Button -->
+                        <Button Grid.Column="0"
+                                BackgroundColor="#F59E0B"
+                                TextColor="White"
+                                FontSize="14">
+                            <Button.Text>
+                                <MultiBinding StringFormat="Conflicts: {0}">
+                                    <Binding Path="ConflictCount"/>
+                                </MultiBinding>
+                            </Button.Text>
+                            <Button.Command>
+                                <Binding Path="ResolveConflictCommand"/>
+                            </Button.Command>
+                        </Button>
+
+                        <!-- Filter Button -->
+                        <Button Grid.Column="1"
+                                Text="Filter"
+                                BackgroundColor="#6B7280"
+                                TextColor="White"
+                                FontSize="14"
+                                Command="{Binding FilterByEmployerCommand}"/>
+
+                        <!-- Sync Button -->
+                        <Button Grid.Column="2"
+                                Text="Sync"
+                                BackgroundColor="#3B82F6"
+                                TextColor="White"
+                                FontSize="14"
+                                Command="{Binding RefreshCommand}"/>
+
+                        <!-- Export Button -->
+                        <Button Grid.Column="3"
+                                Text="Export"
+                                BackgroundColor="#8B5CF6"
+                                TextColor="White"
+                                FontSize="14"/>
+                    </Grid>
+                </Frame>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

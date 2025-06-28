@@ -1,0 +1,514 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:Scheduler.ViewModels"
+             x:Class="Scheduler.Views.SetView"
+             x:DataType="viewmodels:SetViewModel"
+             Title="{Binding LocalizedTexts.Settings}">
+
+    <RefreshView IsRefreshing="{Binding IsRefreshing}"
+                 Command="{Binding RefreshCommand}">
+        <ScrollView>
+            <VerticalStackLayout Spacing="20" Margin="15">
+
+                <!-- 个人资料区域 -->
+                <Frame BackgroundColor="#007ACC"
+                       HasShadow="True"
+                       CornerRadius="12"
+                       Padding="20"
+                       HeightRequest="120">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <!-- 头像 -->
+                        <Frame Grid.Column="0"
+                               WidthRequest="60"
+                               HeightRequest="60"
+                               CornerRadius="30"
+                               Padding="0"
+                               HasShadow="False"
+                               BackgroundColor="White"
+                               VerticalOptions="Center">
+                            <Image Source="{Binding UserAvatarUrl}"
+                                   Aspect="AspectFill"/>
+                        </Frame>
+
+                        <!-- 用户信息 -->
+                        <StackLayout Grid.Column="1"
+                                     VerticalOptions="Center"
+                                     Margin="15,0,0,0">
+                            <Label Text="{Binding UserName}"
+                                   FontSize="18"
+                                   FontAttributes="Bold"
+                                   TextColor="White"/>
+                            <Label Text="{Binding UserEmail}"
+                                   FontSize="14"
+                                   TextColor="White"
+                                   Opacity="0.8"/>
+                            <Label Text="{Binding MemberSince}"
+                                   FontSize="12"
+                                   TextColor="White"
+                                   Opacity="0.7"/>
+                        </StackLayout>
+
+                        <!-- 编辑按钮 -->
+                        <Button Grid.Column="2"
+                                Text="{Binding LocalizedTexts.Edit}"
+                                BackgroundColor="White"
+                                TextColor="#007ACC"
+                                CornerRadius="8"
+                                FontSize="14"
+                                WidthRequest="60"
+                                HeightRequest="35"
+                                VerticalOptions="Center"
+                                Command="{Binding EditProfileCommand}"/>
+                    </Grid>
+                </Frame>
+
+                <!-- 工作设置区域 -->
+                <Frame BackgroundColor="White"
+                       HasShadow="True"
+                       CornerRadius="12"
+                       Padding="20">
+                    <StackLayout Spacing="15">
+                        <!-- 分组标题 -->
+                        <Label Text="{Binding LocalizedTexts.WorkSettings}"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="#007ACC"
+                               Margin="0,0,0,10"/>
+
+                        <!-- Log确认开关 -->
+                        <Frame BackgroundColor="#F8F9FA"
+                               CornerRadius="8"
+                               Padding="15"
+                               HasShadow="False">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackLayout Grid.Column="0" VerticalOptions="Center">
+                                    <Label Text="{Binding LocalizedTexts.LogConfirmation}"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           TextColor="#333333"/>
+                                    <Label Text="{Binding LocalizedTexts.LogConfirmationDesc}"
+                                           FontSize="12"
+                                           TextColor="#666666"/>
+                                </StackLayout>
+                                <Switch Grid.Column="1"
+                                        IsToggled="{Binding IsLogConfirmationEnabled}"
+                                        OnColor="#4CAF50"
+                                        VerticalOptions="Center"
+                                        Toggled="OnLogConfirmationToggled"/>
+                            </Grid>
+                        </Frame>
+
+                        <!-- Pay确认开关 -->
+                        <Frame BackgroundColor="#F8F9FA"
+                               CornerRadius="8"
+                               Padding="15"
+                               HasShadow="False">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackLayout Grid.Column="0" VerticalOptions="Center">
+                                    <Label Text="{Binding LocalizedTexts.PayConfirmation}"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           TextColor="#333333"/>
+                                    <Label Text="{Binding LocalizedTexts.PayConfirmationDesc}"
+                                           FontSize="12"
+                                           TextColor="#666666"/>
+                                </StackLayout>
+                                <Switch Grid.Column="1"
+                                        IsToggled="{Binding IsPayConfirmationEnabled}"
+                                        OnColor="#4CAF50"
+                                        VerticalOptions="Center"
+                                        Toggled="OnPayConfirmationToggled"/>
+                            </Grid>
+                        </Frame>
+                    </StackLayout>
+                </Frame>
+
+                <!-- 通知提醒设置区域 -->
+                <Frame BackgroundColor="White"
+                       HasShadow="True"
+                       CornerRadius="12"
+                       Padding="20">
+                    <StackLayout Spacing="15">
+                        <!-- 分组标题 -->
+                        <Label Text="{Binding LocalizedTexts.Notifications}"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="#007ACC"
+                               Margin="0,0,0,10"/>
+
+                        <!-- 工作提醒开关 -->
+                        <Frame BackgroundColor="#F8F9FA"
+                               CornerRadius="8"
+                               Padding="15"
+                               HasShadow="False">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackLayout Grid.Column="0" Spacing="4">
+                                    <Label Text="{Binding LocalizedTexts.WorkReminders}"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           TextColor="#333333"/>
+                                    <Label Text="{Binding LocalizedTexts.WorkRemindersDesc}"
+                                           FontSize="12"
+                                           TextColor="#666666"/>
+                                </StackLayout>
+                                <Switch Grid.Column="1"
+                                        IsToggled="{Binding IsWorkReminderEnabled}"
+                                        OnColor="#4CAF50"
+                                        VerticalOptions="Center"
+                                        Toggled="OnWorkReminderToggled"/>
+                            </Grid>
+                        </Frame>
+
+                        <!-- 休息提醒开关 -->
+                        <Frame BackgroundColor="#F8F9FA"
+                               CornerRadius="8"
+                               Padding="15"
+                               HasShadow="False">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackLayout Grid.Column="0" Spacing="4">
+                                    <Label Text="{Binding LocalizedTexts.BreakReminders}"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           TextColor="#333333"/>
+                                    <Label Text="{Binding LocalizedTexts.BreakRemindersDesc}"
+                                           FontSize="12"
+                                           TextColor="#666666"/>
+                                </StackLayout>
+                                <Switch Grid.Column="1"
+                                        IsToggled="{Binding IsBreakReminderEnabled}"
+                                        OnColor="#4CAF50"
+                                        VerticalOptions="Center"
+                                        Toggled="OnBreakReminderToggled"/>
+                            </Grid>
+                        </Frame>
+
+                        <!-- 工资确认提醒开关 -->
+                        <Frame BackgroundColor="#F8F9FA"
+                               CornerRadius="8"
+                               Padding="15"
+                               HasShadow="False">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackLayout Grid.Column="0" Spacing="4">
+                                    <Label Text="{Binding LocalizedTexts.PaymentNotifications}"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           TextColor="#333333"/>
+                                    <Label Text="{Binding LocalizedTexts.PaymentNotificationsDesc}"
+                                           FontSize="12"
+                                           TextColor="#666666"/>
+                                </StackLayout>
+                                <Switch Grid.Column="1"
+                                        IsToggled="{Binding IsPaymentReminderEnabled}"
+                                        OnColor="#4CAF50"
+                                        VerticalOptions="Center"
+                                        Toggled="OnPaymentReminderToggled"/>
+                            </Grid>
+                        </Frame>
+                    </StackLayout>
+                </Frame>
+
+                <!-- 显示与时间设置区域 -->
+                <Frame BackgroundColor="White"
+                       HasShadow="True"
+                       CornerRadius="12"
+                       Padding="20">
+                    <StackLayout Spacing="15">
+                        <!-- 分组标题 -->
+                        <Label Text="{Binding LocalizedTexts.DisplayTime}"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="#007ACC"
+                               Margin="0,0,0,10"/>
+
+                        <!-- 时区设置 -->
+                        <Frame BackgroundColor="#F8F9FA"
+                               CornerRadius="8"
+                               Padding="15"
+                               HasShadow="False">
+                            <Grid ColumnDefinitions="*,Auto,Auto">
+                                <StackLayout Grid.Column="0" VerticalOptions="Center">
+                                    <Label Text="{Binding LocalizedTexts.TimeZone}"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           TextColor="#333333"/>
+                                </StackLayout>
+                                <Label Grid.Column="1"
+                                       Text="{Binding CurrentTimeZone}"
+                                       FontSize="14"
+                                       TextColor="#007ACC"
+                                       VerticalOptions="Center"
+                                       Margin="0,0,10,0"/>
+                                <Label Grid.Column="2"
+                                       Text=">"
+                                       FontSize="16"
+                                       TextColor="#007ACC"
+                                       VerticalOptions="Center"/>
+                            </Grid>
+                            <Frame.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SelectTimeZoneCommand}"/>
+                            </Frame.GestureRecognizers>
+                        </Frame>
+
+                        <!-- 时间格式设置 -->
+                        <Frame BackgroundColor="#F8F9FA"
+                               CornerRadius="8"
+                               Padding="15"
+                               HasShadow="False">
+                            <Grid ColumnDefinitions="*,Auto,Auto">
+                                <StackLayout Grid.Column="0" VerticalOptions="Center">
+                                    <Label Text="{Binding LocalizedTexts.TimeFormat}"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           TextColor="#333333"/>
+                                </StackLayout>
+                                <Label Grid.Column="1"
+                                       Text="{Binding TimeFormatText}"
+                                       FontSize="14"
+                                       TextColor="#007ACC"
+                                       VerticalOptions="Center"
+                                       Margin="0,0,10,0"/>
+                                <Label Grid.Column="2"
+                                       Text=">"
+                                       FontSize="16"
+                                       TextColor="#007ACC"
+                                       VerticalOptions="Center"/>
+                            </Grid>
+                            <Frame.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ToggleTimeFormatCommand}"/>
+                            </Frame.GestureRecognizers>
+                        </Frame>
+
+                        <!-- 语言设置 -->
+                        <Frame BackgroundColor="#F8F9FA"
+                               CornerRadius="8"
+                               Padding="15"
+                               HasShadow="False">
+                            <Grid ColumnDefinitions="*,Auto,Auto">
+                                <StackLayout Grid.Column="0" VerticalOptions="Center">
+                                    <Label Text="{Binding LocalizedTexts.Language}"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           TextColor="#333333"/>
+                                </StackLayout>
+                                <Label Grid.Column="1"
+                                       Text="{Binding CurrentLanguage}"
+                                       FontSize="14"
+                                       TextColor="#007ACC"
+                                       VerticalOptions="Center"
+                                       Margin="0,0,10,0"/>
+                                <Label Grid.Column="2"
+                                       Text=">"
+                                       FontSize="16"
+                                       TextColor="#007ACC"
+                                       VerticalOptions="Center"/>
+                            </Grid>
+                            <Frame.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SelectLanguageCommand}"/>
+                            </Frame.GestureRecognizers>
+                        </Frame>
+                    </StackLayout>
+                </Frame>
+
+                <!-- 系统集成区域 -->
+                <Frame BackgroundColor="White"
+                       HasShadow="True"
+                       CornerRadius="12"
+                       Padding="20">
+                    <StackLayout Spacing="15">
+                        <!-- 分组标题 -->
+                        <Label Text="System Integration"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="#007ACC"
+                               Margin="0,0,0,10"/>
+
+                        <!-- 闹钟设置 -->
+                        <Frame BackgroundColor="#F8F9FA"
+                               CornerRadius="8"
+                               Padding="15"
+                               HasShadow="False">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <Label Grid.Column="0"
+                                       Text="🔔"
+                                       FontSize="20"
+                                       VerticalOptions="Center"
+                                       Margin="0,0,15,0"/>
+                                <StackLayout Grid.Column="1" VerticalOptions="Center">
+                                    <Label Text="Alarm Settings"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           TextColor="#333333"/>
+                                    <Label Text="Link to phone alarm app"
+                                           FontSize="12"
+                                           TextColor="#666666"/>
+                                </StackLayout>
+                                <Label Grid.Column="2"
+                                       Text=">"
+                                       FontSize="16"
+                                       TextColor="#007ACC"
+                                       VerticalOptions="Center"/>
+                            </Grid>
+                            <Frame.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding OpenAlarmSettingsCommand}"/>
+                            </Frame.GestureRecognizers>
+                        </Frame>
+
+                        <!-- 日历导出 -->
+                        <Frame BackgroundColor="#F8F9FA"
+                               CornerRadius="8"
+                               Padding="15"
+                               HasShadow="False">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <Label Grid.Column="0"
+                                       Text="📅"
+                                       FontSize="20"
+                                       VerticalOptions="Center"
+                                       Margin="0,0,15,0"/>
+                                <StackLayout Grid.Column="1" VerticalOptions="Center">
+                                    <Label Text="Export to Calendar"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           TextColor="#333333"/>
+                                    <Label Text="Sync with system calendar"
+                                           FontSize="12"
+                                           TextColor="#666666"/>
+                                </StackLayout>
+                                <Label Grid.Column="2"
+                                       Text=">"
+                                       FontSize="16"
+                                       TextColor="#007ACC"
+                                       VerticalOptions="Center"/>
+                            </Grid>
+                            <Frame.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ExportToCalendarCommand}"/>
+                            </Frame.GestureRecognizers>
+                        </Frame>
+                    </StackLayout>
+                </Frame>
+
+                <!-- 数据管理区域 -->
+                <Frame BackgroundColor="White"
+                       HasShadow="True"
+                       CornerRadius="12"
+                       Padding="20">
+                    <StackLayout Spacing="15">
+                        <!-- 分组标题 -->
+                        <Label Text="Data Management"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="#007ACC"
+                               Margin="0,0,0,10"/>
+
+                        <!-- 数据导出 -->
+                        <Frame BackgroundColor="#F8F9FA"
+                               CornerRadius="8"
+                               Padding="15"
+                               HasShadow="False">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <Label Grid.Column="0"
+                                       Text="📤"
+                                       FontSize="20"
+                                       VerticalOptions="Center"
+                                       Margin="0,0,15,0"/>
+                                <StackLayout Grid.Column="1" VerticalOptions="Center">
+                                    <Label Text="Export Data"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           TextColor="#333333"/>
+                                    <Label Text="Export work data to file"
+                                           FontSize="12"
+                                           TextColor="#666666"/>
+                                </StackLayout>
+                                <Label Grid.Column="2"
+                                       Text=">"
+                                       FontSize="16"
+                                       TextColor="#007ACC"
+                                       VerticalOptions="Center"/>
+                            </Grid>
+                            <Frame.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ExportDataCommand}"/>
+                            </Frame.GestureRecognizers>
+                        </Frame>
+
+                        <!-- 备份同步 -->
+                        <Frame BackgroundColor="#F8F9FA"
+                               CornerRadius="8"
+                               Padding="15"
+                               HasShadow="False">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <Label Grid.Column="0"
+                                       Text="🔄"
+                                       FontSize="20"
+                                       VerticalOptions="Center"
+                                       Margin="0,0,15,0"/>
+                                <StackLayout Grid.Column="1" VerticalOptions="Center">
+                                    <Label Text="Backup &amp; Sync"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           TextColor="#333333"/>
+                                    <Label Text="Cloud backup settings"
+                                           FontSize="12"
+                                           TextColor="#666666"/>
+                                </StackLayout>
+                                <Label Grid.Column="2"
+                                       Text=">"
+                                       FontSize="16"
+                                       TextColor="#007ACC"
+                                       VerticalOptions="Center"/>
+                            </Grid>
+                            <Frame.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding BackupSyncCommand}"/>
+                            </Frame.GestureRecognizers>
+                        </Frame>
+                    </StackLayout>
+                </Frame>
+
+                <!-- 关于应用 -->
+                <Frame BackgroundColor="White"
+                       HasShadow="True"
+                       CornerRadius="12"
+                       Padding="20">
+                    <Frame BackgroundColor="#F8F9FA"
+                           CornerRadius="8"
+                           Padding="15"
+                           HasShadow="False">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <Label Grid.Column="0"
+                                   Text="ℹ️"
+                                   FontSize="20"
+                                   VerticalOptions="Center"
+                                   Margin="0,0,15,0"/>
+                            <StackLayout Grid.Column="1" VerticalOptions="Center">
+                                <Label Text="About App"
+                                       FontSize="14"
+                                       FontAttributes="Bold"
+                                       TextColor="#333333"/>
+                                <Label Text="{Binding AppVersion, StringFormat='Version {0}'}"
+                                       FontSize="12"
+                                       TextColor="#666666"/>
+                            </StackLayout>
+                            <Label Grid.Column="2"
+                                   Text=">"
+                                   FontSize="16"
+                                   TextColor="#007ACC"
+                                   VerticalOptions="Center"/>
+                        </Grid>
+                        <Frame.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding AboutAppCommand}"/>
+                        </Frame.GestureRecognizers>
+                    </Frame>
+                </Frame>
+
+                <!-- 加载指示器 -->
+                <ActivityIndicator IsVisible="{Binding IsBusy}"
+                                   IsRunning="{Binding IsBusy}"
+                                   Color="#007ACC"
+                                   VerticalOptions="Center"
+                                   HorizontalOptions="Center"
+                                   Margin="20"/>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>
