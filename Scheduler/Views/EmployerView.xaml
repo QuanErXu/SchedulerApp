@@ -1,16 +1,29 @@
 <?xml version="1.0" encoding="utf-8" ?>
+<!--
+    雇主视图 / Employer View
+    用于添加和编辑雇主信息的表单页面
+    Form page for adding and editing employer information
+-->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:viewmodels="clr-namespace:Scheduler.ViewModels"
+             xmlns:models="clr-namespace:Scheduler.Models"
              x:Class="Scheduler.Views.EmployerView"
              x:DataType="viewmodels:EmployerViewModel"
              Title="{Binding PageTitle}"
-             BackgroundColor="#F8F9FA">
+             BackgroundColor="#F8F9FA"
+             Shell.FlyoutBehavior="Disabled"
+             Shell.TabBarIsVisible="False">
+
+    <!-- 返回按钮配置 / Back button configuration -->
+    <Shell.BackButtonBehavior>
+        <BackButtonBehavior IsEnabled="True" IsVisible="True" />
+    </Shell.BackButtonBehavior>
 
     <ScrollView>
         <VerticalStackLayout Spacing="20" Margin="20">
 
-            <!-- 页面标题 -->
+            <!-- 页面标题区域 / Page title area -->
             <Frame BackgroundColor="#007ACC"
                    HasShadow="True"
                    CornerRadius="12"
@@ -29,7 +42,7 @@
                 </VerticalStackLayout>
             </Frame>
 
-            <!-- 基本信息区域 -->
+            <!-- 基本信息区域 / Basic information area -->
             <Frame BackgroundColor="White"
                    HasShadow="True"
                    CornerRadius="12"
@@ -50,12 +63,10 @@
                                Placeholder="{Binding EnterEmployerNameText}"
                                BackgroundColor="#F8F9FA"
                                TextColor="#333"
-                               IsEnabled="True"
-                               IsReadOnly="False"
                                Keyboard="Default"
                                ReturnType="Next"
-                               ClearButtonVisibility="WhileEditing"
-                               x:Name="NameEntry"/>
+                               x:Name="NameEntry"
+                               AutomationId="EmployerNameEntry" />
                     </VerticalStackLayout>
 
                     <!-- 联系方式 -->
@@ -68,12 +79,9 @@
                                Placeholder="{Binding EnterContactInfoText}"
                                BackgroundColor="#F8F9FA"
                                TextColor="#333"
-                               IsEnabled="True"
-                               IsReadOnly="False"
-                               Keyboard="Default"
+                               Keyboard="Email"
                                ReturnType="Next"
-                               ClearButtonVisibility="WhileEditing"
-                               x:Name="ContactInfoEntry"/>
+                               x:Name="ContactInfoEntry" />
                     </VerticalStackLayout>
 
                     <!-- 工作地点 -->
@@ -86,12 +94,9 @@
                                Placeholder="{Binding EnterWorkLocationText}"
                                BackgroundColor="#F8F9FA"
                                TextColor="#333"
-                               IsEnabled="True"
-                               IsReadOnly="False"
                                Keyboard="Default"
                                ReturnType="Next"
-                               ClearButtonVisibility="WhileEditing"
-                               x:Name="WorkLocationEntry"/>
+                               x:Name="WorkLocationEntry" />
                     </VerticalStackLayout>
                 </VerticalStackLayout>
             </Frame>
@@ -118,34 +123,13 @@
                                Keyboard="Numeric"
                                BackgroundColor="#F8F9FA"
                                TextColor="#333"
-                               IsEnabled="True"
-                               IsReadOnly="False"
                                ReturnType="Next"
-                               ClearButtonVisibility="WhileEditing"
-                               x:Name="HourlyRateEntry"/>
-                    </VerticalStackLayout>
-
-                    <!-- 加班费倍率 -->
-                    <VerticalStackLayout Spacing="5">
-                        <Label Text="Overtime pay rate"
-                               FontSize="1.25"
-                               FontAttributes="Bold"
-                               TextColor="#333"/>
-                        <Entry Text="{Binding OvertimeMultiplier}"
-                               Placeholder="1.5"
-                               Keyboard="Numeric"
-                               BackgroundColor="#F8F9FA"
-                               TextColor="#333"
-                               IsEnabled="True"
-                               IsReadOnly="False"
-                               ReturnType="Next"
-                               ClearButtonVisibility="WhileEditing"
-                               x:Name="OvertimeMultiplierEntry"/>
+                               x:Name="HourlyRateEntry" />
                     </VerticalStackLayout>
 
                     <!-- 支付周期 -->
                     <VerticalStackLayout Spacing="5">
-                        <Label Text="支付周期 (天)"
+                        <Label Text="Payment period (days) "
                                FontSize="14"
                                FontAttributes="Bold"
                                TextColor="#333"/>
@@ -154,11 +138,8 @@
                                Keyboard="Numeric"
                                BackgroundColor="#F8F9FA"
                                TextColor="#333"
-                               IsEnabled="True"
-                               IsReadOnly="False"
                                ReturnType="Done"
-                               ClearButtonVisibility="WhileEditing"
-                               x:Name="PaymentCycleDaysEntry"/>
+                               x:Name="PaymentCycleDaysEntry" />
                     </VerticalStackLayout>
                 </VerticalStackLayout>
             </Frame>
@@ -175,36 +156,78 @@
                            TextColor="#007ACC"/>
 
                     <!-- 标识颜色 -->
-                    <VerticalStackLayout Spacing="10">
-                        <Label Text="colour"
-                               FontSize="14"
-                               FontAttributes="Bold"
-                               TextColor="#333"/>
+                    <VerticalStackLayout Spacing="15">
+                    
+
+                        <!-- 颜色选择网格 -->
                         <CollectionView ItemsSource="{Binding ColorOptions}"
-                                        SelectedItem="{Binding Color}"
-                                        SelectionMode="Single"
-                                        HeightRequest="60">
+                                        SelectionMode="None"
+                                        HeightRequest="155">
                             <CollectionView.ItemsLayout>
-                                <LinearItemsLayout Orientation="Horizontal" 
-                                                   ItemSpacing="10"/>
+                                <GridItemsLayout Orientation="Vertical"
+                                                 Span="5"
+                                                 HorizontalItemSpacing="12"
+                                                 VerticalItemSpacing="12"/>
                             </CollectionView.ItemsLayout>
                             <CollectionView.ItemTemplate>
-                                <DataTemplate>
-                                    <Frame BackgroundColor="{Binding .}"
-                                           WidthRequest="50"
-                                           HeightRequest="50"
-                                           CornerRadius="25"
-                                           HasShadow="True"
-                                           Padding="0">
-                                        <Frame.GestureRecognizers>
-                                            <TapGestureRecognizer 
-                                                Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:EmployerViewModel}}, Path=SelectColorCommand}"
-                                                CommandParameter="{Binding .}"/>
-                                        </Frame.GestureRecognizers>
-                                    </Frame>
+                                <DataTemplate x:DataType="models:ColorOption">
+                                    <VerticalStackLayout Spacing="5">
+                                        <!-- 颜色圆形按钮 -->
+                                        <Border BackgroundColor="{Binding HexValue}"
+                                                WidthRequest="50"
+                                                HeightRequest="50"
+                                                StrokeThickness="{Binding IsSelected, Converter={StaticResource BoolToColorSelectionConverter}, ConverterParameter=BorderWidth}"
+                                                Stroke="{Binding IsSelected, Converter={StaticResource BoolToColorSelectionConverter}, ConverterParameter=BorderColor}">
+                                            <Border.StrokeShape>
+                                                <RoundRectangle CornerRadius="25"/>
+                                            </Border.StrokeShape>
+
+                                            <!-- 选中标记 -->
+                                            <Label Text="✓"
+                                                   FontSize="18"
+                                                   FontAttributes="Bold"
+                                                   TextColor="White"
+                                                   HorizontalOptions="Center"
+                                                   VerticalOptions="Center"
+                                                   IsVisible="{Binding IsSelected, Converter={StaticResource BoolToColorSelectionConverter}, ConverterParameter=CheckmarkVisibility}"/>
+
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:EmployerViewModel}}, Path=SelectColorCommand}"
+                                                    CommandParameter="{Binding .}"/>
+                                            </Border.GestureRecognizers>
+                                        </Border>
+
+                                        <!-- 颜色名称 -->
+                                        <Label Text=""
+                                               FontSize="10"
+                                               TextColor="#666"
+                                               HorizontalOptions="Center"
+                                               HorizontalTextAlignment="Center"/>
+                                    </VerticalStackLayout>
                                 </DataTemplate>
                             </CollectionView.ItemTemplate>
                         </CollectionView>
+
+                        <!-- 当前选中颜色显示 -->
+                        <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                            <Label Text="Identifier Color(Calendar):"
+                                   FontSize="14"
+                                   TextColor="#666"
+                                   VerticalOptions="Center"/>
+                            <Border BackgroundColor="{Binding Color}"
+                                    WidthRequest="24"
+                                    HeightRequest="24">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="12"/>
+                                </Border.StrokeShape>
+                            </Border>
+                            <Label Text="{Binding Color}"
+                                   FontSize="12"
+                                   FontFamily="Consolas"
+                                   TextColor="#666"
+                                   VerticalOptions="Center"/>
+                        </HorizontalStackLayout>
                     </VerticalStackLayout>
 
                     <!-- 在职状态 -->
@@ -231,14 +254,12 @@
                            FontAttributes="Bold"
                            TextColor="#007ACC"/>
                     <Editor Text="{Binding Notes}"
-                            Placeholder="请输入备注信息..."
+                            Placeholder="Enter more infomations..."
                             HeightRequest="100"
                             BackgroundColor="#F8F9FA"
                             TextColor="#333"
-                            IsEnabled="True"
-                            IsReadOnly="False"
                             Keyboard="Default"
-                            x:Name="NotesEditor"/>
+                            x:Name="NotesEditor" />
                 </VerticalStackLayout>
             </Frame>
 
@@ -249,7 +270,7 @@
                         Command="{Binding SaveCommand}"
                         BackgroundColor="#28A745"
                         TextColor="White"
-                        FontSize="16"
+                        FontSize="16"                                   
                         FontAttributes="Bold"
                         HeightRequest="50"
                         CornerRadius="25"

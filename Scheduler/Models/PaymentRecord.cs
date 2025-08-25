@@ -1,50 +1,73 @@
-using SQLite;
-using DataAnnotations = System.ComponentModel.DataAnnotations;
+// 引入必要的命名空间 / Import necessary namespaces
+using SQLite;                                                    // SQLite数据库 / SQLite database
+using DataAnnotations = System.ComponentModel.DataAnnotations;   // 数据注解 / Data annotations
 
 namespace Scheduler.Models
 {
     /// <summary>
-    /// Payment status enumeration
+    /// 支付状态枚举 / Payment Status Enumeration
+    /// 定义支付记录的不同状态
+    /// Defines different states of payment records
     /// </summary>
     public enum PaymentStatus
     {
-        Pending = 0,    // Pending payment
-        Paid = 1,       // Paid
-        Overdue = 2     // Overdue
+        Pending = 0,    // 待支付 / Pending payment
+        Paid = 1,       // 已支付 / Paid
+        Overdue = 2     // 逾期 / Overdue
     }
 
     /// <summary>
-    /// Payment record model
+    /// 支付记录模型 / Payment Record Model
+    /// 用于记录和管理工资支付信息
+    /// Used to record and manage salary payment information
     /// </summary>
     [Table("PaymentRecords")]
     public class PaymentRecord
     {
+        /// <summary>
+        /// 主键ID / Primary Key ID
+        /// 自动递增的唯一标识符
+        /// Auto-incrementing unique identifier
+        /// </summary>
         [PrimaryKey, AutoIncrement]
         public int Id { get; set; }
 
+        /// <summary>
+        /// 雇主ID / Employer ID
+        /// 关联的雇主标识
+        /// Associated employer identifier
+        /// </summary>
         [DataAnnotations.Required]
         [Indexed]
         public int EmployerId { get; set; }
 
         /// <summary>
-        /// Payment period start date
+        /// 支付周期开始日期 / Payment Period Start Date
+        /// 工资计算周期的开始日期
+        /// Start date of the salary calculation period
         /// </summary>
         [DataAnnotations.Required]
         public DateTime PeriodStart { get; set; }
 
         /// <summary>
-        /// Payment period end date
+        /// 支付周期结束日期 / Payment Period End Date
+        /// 工资计算周期的结束日期
+        /// End date of the salary calculation period
         /// </summary>
         [DataAnnotations.Required]
         public DateTime PeriodEnd { get; set; }
 
         /// <summary>
-        /// Total work hours
+        /// 总工作小时数 / Total Work Hours
+        /// 该周期内的总工作时间
+        /// Total working time in this period
         /// </summary>
         public double TotalHours { get; set; }
 
         /// <summary>
-        /// Regular work hours
+        /// 常规工作小时数 / Regular Work Hours
+        /// 常规工作时间（非加班）
+        /// Regular working hours (non-overtime)
         /// </summary>
         public double RegularHours { get; set; }
 

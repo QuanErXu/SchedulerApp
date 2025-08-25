@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    截图预览悬浮框视图 / Screenshot Preview Modal View
+    显示截图预览、存储位置选择和用户交互选项
+    Shows screenshot preview, storage location selection and user interaction options
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Scheduler.Views.ScreenshotPreviewView"
+             Title="Screenshot Preview"
+             BackgroundColor="Black">
+
+    <!-- 半透明背景遮罩 / Semi-transparent background overlay -->
+    <Grid BackgroundColor="#80000000">
+        
+        <!-- 主内容容器 / Main content container -->
+        <Border BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1F2937}"
+                Stroke="{AppThemeBinding Light=#E5E7EB, Dark=#374151}"
+                StrokeThickness="1"
+                Margin="20"
+                VerticalOptions="Center"
+                HorizontalOptions="Fill">
+            
+            <ScrollView>
+                <VerticalStackLayout Padding="20" Spacing="20">
+                    
+                    <!-- 标题栏 / Title bar -->
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <Label Grid.Column="0"
+                               Text="📷 Screenshot Preview"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light=#1F2937, Dark=#F9FAFB}"/>
+                        
+                        <Button Grid.Column="1"
+                                Text="✕"
+                                BackgroundColor="Transparent"
+                                TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"
+                                FontSize="18"
+                                WidthRequest="40"
+                                HeightRequest="40"
+                                CornerRadius="20"
+                                Command="{Binding CancelCommand}"/>
+                    </Grid>
+                    
+                    <!-- 截图预览区域 / Screenshot preview area -->
+                    <Border BackgroundColor="{AppThemeBinding Light=#F9FAFB, Dark=#374151}"
+                            Stroke="{AppThemeBinding Light=#E5E7EB, Dark=#4B5563}"
+                            StrokeThickness="1"
+                            HeightRequest="300">
+                        
+                        <Image Source="{Binding ImageSource}"
+                               Aspect="AspectFit"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"/>
+                    </Border>
+                    
+                    <!-- 文件信息 / File information -->
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="File Information"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light=#374151, Dark=#D1D5DB}"/>
+                        
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" RowSpacing="5">
+                            <Label Grid.Row="0" Grid.Column="0"
+                                   Text="Name:"
+                                   FontSize="14"
+                                   TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"/>
+                            <Label Grid.Row="0" Grid.Column="1"
+                                   Text="{Binding FileName}"
+                                   FontSize="14"
+                                   TextColor="{AppThemeBinding Light=#1F2937, Dark=#F9FAFB}"/>
+                        </Grid>
+                    </VerticalStackLayout>
+                    
+                    <!-- 存储位置选择 / Storage location selection -->
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="💾 Save Location"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light=#374151, Dark=#D1D5DB}"/>
+                        
+                        <CollectionView ItemsSource="{Binding StorageLocations}"
+                                        SelectedItem="{Binding SelectedStorageLocation}"
+                                        SelectionMode="Single">
+                            <CollectionView.ItemsLayout>
+                                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8"/>
+                            </CollectionView.ItemsLayout>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BackgroundColor="{AppThemeBinding Light=#F8F9FA, Dark=#374151}"
+                                            Stroke="{AppThemeBinding Light=#E5E7EB, Dark=#4B5563}"
+                                            StrokeThickness="1"
+                                            Padding="12">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                            <Label Grid.Column="0"
+                                                   Text="{Binding Icon}"
+                                                   FontSize="20"
+                                                   VerticalOptions="Center"/>
+                                            
+                                            <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                                <Label Text="{Binding Name}"
+                                                       FontSize="14"
+                                                       FontAttributes="Bold"
+                                                       TextColor="{AppThemeBinding Light=#1F2937, Dark=#F9FAFB}"/>
+                                                <Label Text="{Binding Description}"
+                                                       FontSize="12"
+                                                       TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"/>
+                                            </VerticalStackLayout>
+                                            
+                                            <RadioButton Grid.Column="2"
+                                                         GroupName="StorageLocation"
+                                                         IsChecked="{Binding IsSelected}"
+                                                         VerticalOptions="Center"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                    
+                    <!-- 文件重命名选项 / File rename option -->
+                    <VerticalStackLayout Spacing="8">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <Label Grid.Column="0"
+                                   Text="📝 Custom File Name"
+                                   FontSize="14"
+                                   FontAttributes="Bold"
+                                   VerticalOptions="Center"
+                                   TextColor="{AppThemeBinding Light=#374151, Dark=#D1D5DB}"/>
+                            
+                            <Switch Grid.Column="1"
+                                    IsToggled="{Binding ShowRenameInput}"
+                                    OnColor="#3B82F6"
+                                    ThumbColor="White"/>
+                        </Grid>
+                        
+                        <Entry Text="{Binding CustomFileName}"
+                               Placeholder="Enter custom file name"
+                               IsVisible="{Binding ShowRenameInput}"
+                               BackgroundColor="{AppThemeBinding Light=White, Dark=#374151}"
+                               TextColor="{AppThemeBinding Light=#1F2937, Dark=#F9FAFB}"/>
+                    </VerticalStackLayout>
+                    
+                    <!-- 操作按钮 / Action buttons -->
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                        
+                        <!-- 重新截图按钮 / Retake button -->
+                        <Button Grid.Column="0"
+                                Text="🔄 Retake"
+                                BackgroundColor="#F59E0B"
+                                TextColor="White"
+                                FontSize="14"
+                                CornerRadius="8"
+                                Command="{Binding RetakeScreenshotCommand}"/>
+                        
+                        <!-- 取消按钮 / Cancel button -->
+                        <Button Grid.Column="1"
+                                Text="❌ Cancel"
+                                BackgroundColor="#6B7280"
+                                TextColor="White"
+                                FontSize="14"
+                                CornerRadius="8"
+                                Command="{Binding CancelCommand}"/>
+                        
+                        <!-- 保存按钮 / Save button -->
+                        <Button Grid.Column="2"
+                                Text="💾 Save"
+                                BackgroundColor="#10B981"
+                                TextColor="White"
+                                FontSize="14"
+                                CornerRadius="8"
+                                Command="{Binding SaveScreenshotCommand}"
+                                IsEnabled="{Binding IsSaving, Converter={StaticResource InverseBoolConverter}}">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding IsSaving}" Value="True">
+                                    <Setter Property="Text" Value="💾 Saving..." />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                    </Grid>
+                    
+                    <!-- 保存状态指示器 / Save status indicator -->
+                    <ActivityIndicator IsVisible="{Binding IsSaving}"
+                                       IsRunning="{Binding IsSaving}"
+                                       Color="#3B82F6"
+                                       HeightRequest="30"/>
+                    
+                </VerticalStackLayout>
+            </ScrollView>
+        </Border>
+    </Grid>
+</ContentPage>

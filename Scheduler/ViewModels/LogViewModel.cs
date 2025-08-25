@@ -1,31 +1,47 @@
-using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
-using CommunityToolkit.Mvvm.Messaging;
-using Scheduler.Models;
-using Scheduler.Services;
-using System.Collections.ObjectModel;
+#pragma warning disable MVVMTK0045 // 抑制MVVM Toolkit AOT兼容性警告
+
+// 引入必要的命名空间 / Import necessary namespaces
+using CommunityToolkit.Mvvm.ComponentModel;  // MVVM组件模型 / MVVM component model
+using CommunityToolkit.Mvvm.Input;           // MVVM输入命令 / MVVM input commands
+using CommunityToolkit.Mvvm.Messaging;       // MVVM消息传递 / MVVM messaging
+using Scheduler.Models;                       // 数据模型 / Data models
+using Scheduler.Services;                     // 应用服务 / Application services
+using System.Collections.ObjectModel;        // 可观察集合 / Observable collections
 
 namespace Scheduler.ViewModels
 {
     /// <summary>
-    /// 工作日志页面视图模型
+    /// 工作日志页面视图模型 / Work Log Page ViewModel
+    /// 管理工作记录的显示、筛选和统计功能
+    /// Manages work record display, filtering and statistics functionality
     /// </summary>
     public partial class LogViewModel : BaseViewModel, IRecipient<EmployerUpdatedMessage>
     {
+        // 数据库服务实例 / Database service instance
         private readonly DatabaseService _databaseService;
+        // 本地化服务实例 / Localization service instance
+        private readonly LocalizationService _localizationService;
 
-        public LogViewModel(DatabaseService databaseService)
+        /// <summary>
+        /// 构造函数 / Constructor
+        /// 初始化工作日志视图模型 / Initialize work log view model
+        /// </summary>
+        /// <param name="databaseService">数据库服务 / Database service</param>
+        /// <param name="localizationService">本地化服务 / Localization service</param>
+        public LogViewModel(DatabaseService databaseService, LocalizationService localizationService)
         {
             _databaseService = databaseService;
+            _localizationService = localizationService;
             Title = "Work Log";
 
+            // 初始化集合 / Initialize collections
             WorkRecords = new ObservableCollection<WorkRecord>();
             Employers = new ObservableCollection<Employer>();
             FilteredWorkRecords = new ObservableCollection<WorkRecord>();
 
             SelectedTimeRange = "Today";
 
-            // 监听属性变化以更新Mark按钮可见性
+            // 监听属性变化以更新Mark按钮可见性 / Listen to property changes to update Mark button visibility
             PropertyChanged += (sender, e) =>
             {
                 if (e.PropertyName == nameof(IsLogConfirmationEnabled))
@@ -34,13 +50,13 @@ namespace Scheduler.ViewModels
                 }
             };
 
-            // 注册消息监听，接收设置变化通知
+            // 注册消息监听，接收设置变化通知 / Register message listeners for settings change notifications
             WeakReferenceMessenger.Default.Register<LogConfirmationSettingChangedMessage>(this, (r, m) =>
             {
                 IsLogConfirmationEnabled = m.IsEnabled;
             });
 
-            // 注册雇主更新消息接收
+            // 注册雇主更新消息接收 / Register employer update message reception
             WeakReferenceMessenger.Default.Register(this);
         }
 
@@ -56,7 +72,7 @@ namespace Scheduler.ViewModels
         /// 当前日期
         /// </summary>
         [ObservableProperty]
-        private string currentDate = DateTime.Now.ToString("yyyy年MM月dd日 dddd");
+        private string currentDate = DateTime.Now.ToString("dddd, MMMM dd, yyyy", System.Globalization.CultureInfo.InvariantCulture);
 
         /// <summary>
         /// 今日已工作时长
@@ -576,8 +592,9 @@ namespace Scheduler.ViewModels
             // 启动时间更新定时器
             Application.Current?.Dispatcher.StartTimer(TimeSpan.FromSeconds(1), () =>
             {
-                CurrentTime = DateTime.Now.ToString("HH:mm");
-                CurrentDate = DateTime.Now.ToString("yyyy年MM月dd日 dddd");
+                var now = DateTime.Now;
+                CurrentTime = now.ToString("HH:mm");
+                CurrentDate = now.ToString("dddd, MMMM dd, yyyy", System.Globalization.CultureInfo.InvariantCulture);
 
                 // 如果正在工作，更新工作状态
                 if (IsCurrentlyWorking)
@@ -606,5 +623,10 @@ namespace Scheduler.ViewModels
         }
 
         #endregion
+
+        /// <summary>
+        /// 本地化文本 - Localized texts for XAML binding
+        /// </summary>
+        public LocalizedTexts LocalizedTexts => new LocalizedTexts(_localizationService);
     }
 }

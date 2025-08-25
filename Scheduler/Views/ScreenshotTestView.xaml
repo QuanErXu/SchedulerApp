@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="Scheduler.Views.ScreenshotTestView"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             Title="截图功能测试">
+    
+    <ScrollView Padding="20">
+        <VerticalStackLayout Spacing="20">
+            
+            <!-- 标题 -->
+            <Label Text="截图功能测试页面"
+                   FontSize="24"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"
+                   TextColor="DarkBlue"/>
+            
+            <!-- 测试说明 -->
+            <Frame BackgroundColor="LightBlue" Padding="15" CornerRadius="10">
+                <Label Text="此页面用于测试截图功能是否正常工作。点击下方按钮进行测试。"
+                       FontSize="16"
+                       TextColor="DarkBlue"/>
+            </Frame>
+            
+            <!-- 测试按钮区域 -->
+            <VerticalStackLayout Spacing="15">
+                
+                <!-- 服务状态测试 -->
+                <Button Text="检查截图服务状态"
+                        BackgroundColor="Blue"
+                        TextColor="White"
+                        FontSize="16"
+                        Command="{Binding CheckServiceStatusCommand}"/>
+                
+                <!-- 截图测试 -->
+                <Button Text="测试截图功能"
+                        BackgroundColor="Green"
+                        TextColor="White"
+                        FontSize="16"
+                        Command="{Binding TestScreenshotCommand}"/>
+                
+                <!-- 查看截图目录 -->
+                <Button Text="查看截图文件列表"
+                        BackgroundColor="Orange"
+                        TextColor="White"
+                        FontSize="16"
+                        Command="{Binding ViewScreenshotFilesCommand}"/>
+                
+            </VerticalStackLayout>
+            
+            <!-- 测试结果显示区域 -->
+            <Frame BackgroundColor="LightGray" Padding="15" CornerRadius="10">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="测试结果:"
+                           FontSize="18"
+                           FontAttributes="Bold"/>
+                    
+                    <Label Text="{Binding TestResult}"
+                           FontSize="14"
+                           TextColor="DarkGreen"
+                           IsVisible="{Binding HasTestResult}"/>
+                    
+                    <Label Text="暂无测试结果"
+                           FontSize="14"
+                           TextColor="Gray"
+                           IsVisible="{Binding HasNoTestResult}"/>
+                </VerticalStackLayout>
+            </Frame>
+            
+            <!-- 返回按钮 -->
+            <Button Text="返回日历页面"
+                    BackgroundColor="Gray"
+                    TextColor="White"
+                    FontSize="16"
+                    Command="{Binding BackToCalendarCommand}"/>
+            
+        </VerticalStackLayout>
+    </ScrollView>
+    
+</ContentPage>

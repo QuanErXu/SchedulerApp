@@ -217,9 +217,6 @@
   <data name="HourlyRateRequired" xml:space="preserve">
     <value>Hourly Rate ($/hour) *</value>
   </data>
-  <data name="OvertimeMultiplier" xml:space="preserve">
-    <value>Overtime Multiplier</value>
-  </data>
   <data name="PaymentCycle" xml:space="preserve">
     <value>Payment Cycle (days)</value>
   </data>

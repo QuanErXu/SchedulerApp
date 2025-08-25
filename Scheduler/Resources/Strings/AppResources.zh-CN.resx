@@ -217,9 +217,6 @@
   <data name="HourlyRateRequired" xml:space="preserve">
     <value>时薪 ($/小时) *</value>
   </data>
-  <data name="OvertimeMultiplier" xml:space="preserve">
-    <value>加班费倍率</value>
-  </data>
   <data name="PaymentCycle" xml:space="preserve">
     <value>支付周期 (天)</value>
   </data>
@@ -290,9 +287,6 @@
   </data>
   <data name="PleaseEnterValidHourlyRate" xml:space="preserve">
     <value>请输入有效的时薪</value>
-  </data>
-  <data name="PleaseEnterValidOvertimeMultiplier" xml:space="preserve">
-    <value>请输入有效的加班费倍率</value>
   </data>
   <data name="PleaseEnterValidPaymentCycle" xml:space="preserve">
     <value>请输入有效的支付周期天数</value>

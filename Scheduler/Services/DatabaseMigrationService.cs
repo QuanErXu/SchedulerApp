@@ -1,35 +1,47 @@
-using SQLite;
-using Scheduler.Models;
+// 引入必要的命名空间 / Import necessary namespaces
+using SQLite;           // SQLite数据库 / SQLite database
+using Scheduler.Models; // 数据模型 / Data models
 
 namespace Scheduler.Services
 {
     /// <summary>
-    /// 数据库迁移服务
+    /// 数据库迁移服务 / Database Migration Service
+    /// 负责数据库版本管理和结构迁移
+    /// Responsible for database version management and schema migration
     /// </summary>
     public class DatabaseMigrationService
     {
+        // 数据库连接实例 / Database connection instance
         private readonly SQLiteAsyncConnection _database;
+        // 当前数据库版本 / Current database version
         private const int CurrentVersion = 2;
 
+        /// <summary>
+        /// 构造函数 / Constructor
+        /// 初始化数据库迁移服务 / Initialize database migration service
+        /// </summary>
+        /// <param name="database">数据库连接 / Database connection</param>
         public DatabaseMigrationService(SQLiteAsyncConnection database)
         {
             _database = database;
         }
 
         /// <summary>
-        /// 执行数据库迁移
+        /// 执行数据库迁移 / Execute database migration
+        /// 检查并执行必要的数据库结构升级
+        /// Check and execute necessary database schema upgrades
         /// </summary>
         public async Task MigrateAsync()
         {
             try
             {
-                // 确保版本表存在
+                // 确保版本表存在 / Ensure version table exists
                 await _database.CreateTableAsync<DatabaseVersion>();
 
-                // 获取当前数据库版本
+                // 获取当前数据库版本 / Get current database version
                 var currentVersion = await GetCurrentVersionAsync();
 
-                // 执行迁移
+                // 执行迁移 / Execute migration
                 if (currentVersion < CurrentVersion)
                 {
                     await ExecuteMigrationsAsync(currentVersion);
@@ -38,14 +50,17 @@ namespace Scheduler.Services
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"数据库迁移失败: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"数据库迁移失败 / Database migration failed: {ex.Message}");
                 throw;
             }
         }
 
         /// <summary>
-        /// 获取当前数据库版本
+        /// 获取当前数据库版本 / Get current database version
+        /// 从版本表中读取当前数据库版本号
+        /// Read current database version number from version table
         /// </summary>
+        /// <returns>数据库版本号 / Database version number</returns>
         private async Task<int> GetCurrentVersionAsync()
         {
             try
@@ -108,25 +123,20 @@ namespace Scheduler.Services
         }
 
         /// <summary>
-        /// 迁移到版本2：添加新字段
+        /// 迁移到版本2：添加新字段（已移除加班费倍率字段）
         /// </summary>
-        private async Task MigrateToVersion2Async()
+        private Task MigrateToVersion2Async()
         {
             try
             {
-                // 为Employer表添加OvertimeMultiplier字段
-                await _database.ExecuteAsync(
-                    "ALTER TABLE Employers ADD COLUMN OvertimeMultiplier DECIMAL DEFAULT 1.5");
-
-                System.Diagnostics.Debug.WriteLine("数据库迁移到版本2完成");
+                // 原本用于添加OvertimeMultiplier字段，现已移除
+                System.Diagnostics.Debug.WriteLine("数据库迁移到版本2完成（无需操作）");
+                return Task.CompletedTask;
             }
             catch (Exception ex)
             {
-                // 如果字段已存在，忽略错误
-                if (!ex.Message.Contains("duplicate column"))
-                {
-                    throw;
-                }
+                System.Diagnostics.Debug.WriteLine($"数据库迁移到版本2失败: {ex.Message}");
+                return Task.CompletedTask;
             }
         }
 

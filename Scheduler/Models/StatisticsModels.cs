@@ -1,45 +1,70 @@
 namespace Scheduler.Models
 {
     /// <summary>
-    /// 工作记录详细信息（包含班次和雇主信息）
+    /// 工作记录详细信息 / Work Record With Details
+    /// 包含班次和雇主信息的扩展工作记录
+    /// Extended work record containing shift and employer information
     /// </summary>
     public class WorkRecordWithDetails : WorkRecord
     {
+        /// <summary>班次开始时间 / Shift Start Time</summary>
         public DateTime ShiftStartTime { get; set; }
+        /// <summary>班次结束时间 / Shift End Time</summary>
         public DateTime ShiftEndTime { get; set; }
+        /// <summary>班次地点 / Shift Location</summary>
         public string? ShiftLocation { get; set; }
+        /// <summary>班次描述 / Shift Description</summary>
         public string? ShiftDescription { get; set; }
+        /// <summary>雇主名称 / Employer Name</summary>
         public string EmployerName { get; set; } = string.Empty;
+        /// <summary>雇主时薪 / Employer Hourly Rate</summary>
         public decimal EmployerHourlyRate { get; set; }
+        /// <summary>雇主颜色 / Employer Color</summary>
         public string EmployerColor { get; set; } = string.Empty;
     }
 
     /// <summary>
-    /// 班次统计信息
+    /// 班次统计信息 / Shift Statistics
+    /// 提供班次相关的统计数据和计算指标
+    /// Provides shift-related statistical data and calculated metrics
     /// </summary>
     public class ShiftStatistics
     {
+        /// <summary>总班次数 / Total Shifts</summary>
         public int TotalShifts { get; set; }
+        /// <summary>已完成班次数 / Completed Shifts</summary>
         public int CompletedShifts { get; set; }
+        /// <summary>已取消班次数 / Cancelled Shifts</summary>
         public int CancelledShifts { get; set; }
+        /// <summary>平均工作小时数 / Average Hours</summary>
         public double AverageHours { get; set; }
+        /// <summary>总计划工作小时数 / Total Scheduled Hours</summary>
         public double TotalScheduledHours { get; set; }
-        
+
+        /// <summary>完成率 / Completion Rate - 已完成班次占总班次的百分比</summary>
         public double CompletionRate => TotalShifts > 0 ? (double)CompletedShifts / TotalShifts * 100 : 0;
+        /// <summary>取消率 / Cancellation Rate - 已取消班次占总班次的百分比</summary>
         public double CancellationRate => TotalShifts > 0 ? (double)CancelledShifts / TotalShifts * 100 : 0;
     }
 
     /// <summary>
-    /// 月度工作时长统计
+    /// 月度工作时长统计 / Monthly Work Hours
+    /// 按月统计的工作时长和班次数据
+    /// Monthly statistics of work hours and shift data
     /// </summary>
     public class MonthlyWorkHours
     {
+        /// <summary>月份 / Month - 格式为MM</summary>
         public string Month { get; set; } = string.Empty;
+        /// <summary>总工作小时数 / Total Hours</summary>
         public double TotalHours { get; set; }
+        /// <summary>总班次数 / Total Shifts</summary>
         public int TotalShifts { get; set; }
+        /// <summary>平均工作小时数 / Average Hours</summary>
         public double AverageHours { get; set; }
-        
-        public string MonthName => DateTime.TryParseExact(Month, "MM", null, System.Globalization.DateTimeStyles.None, out var date) 
+
+        /// <summary>月份名称 / Month Name - 将数字月份转换为月份名称</summary>
+        public string MonthName => DateTime.TryParseExact(Month, "MM", null, System.Globalization.DateTimeStyles.None, out var date)
             ? date.ToString("MMMM") : Month;
     }
 

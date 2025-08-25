@@ -18,8 +18,25 @@
             <converters:BoolToFontAttributesConverter x:Key="BoolToFontAttributesConverter" />
             <converters:BoolToTextColorConverter x:Key="BoolToTextColorConverter" />
             <converters:BoolToCurrentHourColorConverter x:Key="BoolToCurrentHourColorConverter" />
+            <converters:BoolToColorSelectionConverter x:Key="BoolToColorSelectionConverter" />
             <converters:InverseBoolConverter x:Key="InverseBoolConverter" />
             <converters:StringToBoolConverter x:Key="StringToBoolConverter" />
+            <converters:BoolToTextConverter x:Key="BoolToTextConverter" />
+            <converters:IsNotNullConverter x:Key="IsNotNullConverter" />
+            <converters:IntToBoolConverter x:Key="IntToBoolConverter" />
+
+            <!-- Notification Converters -->
+            <converters:MinutesToIndexConverter x:Key="MinutesToIndexConverter" />
+            <converters:HoursToIndexConverter x:Key="HoursToIndexConverter" />
+            <converters:DaysToIndexConverter x:Key="DaysToIndexConverter" />
+            <converters:TimeToStringConverter x:Key="TimeToStringConverter" />
+            <converters:NotificationTypeToDescriptionConverter x:Key="NotificationTypeToDescriptionConverter" />
+            <converters:NotificationStatusToColorConverter x:Key="NotificationStatusToColorConverter" />
+            <converters:NotificationTypeToStringConverter x:Key="NotificationTypeToStringConverter" />
+            <converters:NotificationStatusToStringConverter x:Key="NotificationStatusToStringConverter" />
+            <converters:NotificationTypeToColorConverter x:Key="NotificationTypeToColorConverter" />
+            <converters:NotificationStatusToUnreadVisibilityConverter x:Key="NotificationStatusToUnreadVisibilityConverter" />
+            <converters:InvertedBoolConverter x:Key="InvertedBoolConverter" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

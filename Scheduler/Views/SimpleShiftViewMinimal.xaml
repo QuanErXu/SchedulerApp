@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:Scheduler.ViewModels"
+             x:Class="Scheduler.Views.SimpleShiftViewMinimal"
+             x:DataType="viewmodels:SimpleShiftViewModel"
+             Title="Minimal Shift View"
+             BackgroundColor="#F8F9FA">
+
+    <VerticalStackLayout Padding="20" Spacing="20">
+        
+        <!-- 简单标题 -->
+        <Label Text="最小化班次管理页面"
+               FontSize="24"
+               FontAttributes="Bold"
+               HorizontalOptions="Center"
+               TextColor="#007ACC"/>
+
+        <!-- 状态消息 -->
+        <Label Text="{Binding StatusMessage}"
+               FontSize="16"
+               HorizontalOptions="Center"
+               TextColor="#666"/>
+
+        <!-- 雇主数量显示 -->
+        <Label Text="{Binding Employers.Count, StringFormat='雇主数量: {0}'}"
+               FontSize="14"
+               HorizontalOptions="Center"
+               TextColor="#333"/>
+
+        <!-- 简单的雇主选择 -->
+        <VerticalStackLayout Spacing="10">
+            <Label Text="选择雇主:"
+                   FontSize="16"
+                   FontAttributes="Bold"/>
+            <Picker ItemsSource="{Binding Employers}"
+                    ItemDisplayBinding="{Binding Name}"
+                    SelectedItem="{Binding SelectedEmployer}"
+                    Title="请选择雇主"/>
+        </VerticalStackLayout>
+
+        <!-- 时薪显示 -->
+        <VerticalStackLayout Spacing="10">
+            <Label Text="时薪:"
+                   FontSize="16"
+                   FontAttributes="Bold"/>
+            <Label Text="{Binding HourlyRate, StringFormat='${0:F2}'}"
+                   FontSize="14"
+                   TextColor="#28A745"/>
+        </VerticalStackLayout>
+
+        <!-- 简单按钮 -->
+        <Button Text="返回"
+                BackgroundColor="#6C757D"
+                TextColor="White"
+                FontSize="16"
+                HeightRequest="50"
+                CornerRadius="25"
+                Command="{Binding CancelCommand}"/>
+
+    </VerticalStackLayout>
+
+</ContentPage>

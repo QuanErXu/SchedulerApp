@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
+<!--
+    工作日志视图 / Work Log View
+    显示工作时间记录、班次统计和工作历史
+    Display work time records, shift statistics and work history
+-->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:viewmodels="clr-namespace:Scheduler.ViewModels"
@@ -6,16 +11,19 @@
              x:DataType="viewmodels:LogViewModel"
              Title="{Binding Title}">
 
+    <!-- 下拉刷新容器 / Pull-to-refresh container -->
+    <!-- 修复：优化RefreshView和ScrollView结构，避免Android平台触摸冲突 -->
+    <!-- Fix: Optimize RefreshView and ScrollView structure to avoid touch conflicts on Android -->
     <RefreshView IsRefreshing="{Binding IsRefreshing}"
                  Command="{Binding RefreshCommand}">
         <ScrollView>
             <VerticalStackLayout Padding="16" Spacing="16">
 
-                <!-- 顶部状态区域 -->
+                <!-- 顶部状态区域 / Top status area -->
                 <Frame BackgroundColor="{AppThemeBinding Light=#F8F9FA, Dark=#2D3748}"
                        HasShadow="True" CornerRadius="12">
                     <VerticalStackLayout Spacing="16">
-                        <!-- 时间显示部分 -->
+                        <!-- 时间显示部分 / Time display section -->
                         <VerticalStackLayout Spacing="8">
                             <Label Text="{Binding CurrentTime}"
                                    FontSize="28" FontAttributes="Bold"
@@ -27,13 +35,14 @@
                                    TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"/>
                         </VerticalStackLayout>
 
-                        <!-- 分隔线 -->
+                        <!-- 分隔线 / Separator line -->
                         <BoxView HeightRequest="1"
                                  BackgroundColor="{AppThemeBinding Light=#E5E7EB, Dark=#4B5563}"
                                  HorizontalOptions="FillAndExpand"/>
 
-                        <!-- 今日工作统计 -->
+                        <!-- 今日工作统计 / Today's work statistics -->
                         <Grid ColumnDefinitions="*,*,*" ColumnSpacing="16">
+                            <!-- 工作时长统计 / Work hours statistics -->
                             <VerticalStackLayout Grid.Column="0" Spacing="4">
                                 <Label Text="{Binding TodayWorkedHours, StringFormat='{0:F1}h'}"
                                        FontSize="20" FontAttributes="Bold"
@@ -45,6 +54,7 @@
                                        TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"/>
                             </VerticalStackLayout>
 
+                            <!-- 班次数量统计 / Shift count statistics -->
                             <VerticalStackLayout Grid.Column="1" Spacing="4">
                                 <Label Text="{Binding TodayShiftsCount}"
                                        FontSize="20" FontAttributes="Bold"
@@ -72,13 +82,13 @@
                        HasShadow="True" CornerRadius="12"
                        IsVisible="{Binding IsQuickActionsVisible}">
                     <VerticalStackLayout Spacing="12">
-                        <Label Text="快速操作"
+                        <Label Text="{Binding LocalizedTexts.QuickActions}"
                                FontSize="16" FontAttributes="Bold"
                                TextColor="{AppThemeBinding Light=#1F2937, Dark=#F9FAFB}"/>
 
                         <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
                             <Button Grid.Column="0"
-                                    Text="上班打卡"
+                                    Text="{Binding LocalizedTexts.ClockIn}"
                                     BackgroundColor="#10B981"
                                     TextColor="White"
                                     FontSize="14"
@@ -87,7 +97,7 @@
                                     Command="{Binding MarkInCommand}"/>
 
                             <Button Grid.Column="1"
-                                    Text="下班打卡"
+                                    Text="{Binding LocalizedTexts.ClockOut}"
                                     BackgroundColor="#3B82F6"
                                     TextColor="White"
                                     FontSize="14"
@@ -96,7 +106,7 @@
                                     Command="{Binding MarkOutCommand}"/>
 
                             <Button Grid.Column="2"
-                                    Text="添加笔记"
+                                    Text="{Binding LocalizedTexts.AddNote}"
                                     BackgroundColor="#8B5CF6"
                                     TextColor="White"
                                     FontSize="14"
@@ -184,10 +194,16 @@
                                    TextColor="{AppThemeBinding Light=#1F2937, Dark=#F9FAFB}"/>
 
                             <Label Grid.Column="1"
-                                   Text="{Binding FilteredWorkRecords.Count, StringFormat='共 {0} 条'}"
                                    FontSize="12"
                                    VerticalOptions="Center"
-                                   TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}"/>
+                                   TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="Records: "/>
+                                        <Span Text="{Binding FilteredWorkRecords.Count}"/>
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
                         </Grid>
 
                         <!-- 工作记录列表 -->
@@ -231,11 +247,12 @@
                                                 <!-- 工作时长 -->
                                                 <Label FontSize="12"
                                                        TextColor="{AppThemeBinding Light=#10B981, Dark=#34D399}">
-                                                    <Label.Text>
-                                                        <MultiBinding StringFormat="工作时长: {0:F1} 小时">
-                                                            <Binding Path="FinalHours"/>
-                                                        </MultiBinding>
-                                                    </Label.Text>
+                                                    <Label.FormattedText>
+                                                        <FormattedString>
+                                                            <Span Text="Work Hours: "/>
+                                                            <Span Text="{Binding FinalHours}"/>
+                                                        </FormattedString>
+                                                    </Label.FormattedText>
                                                 </Label>
 
                                                 <!-- 工作笔记预览 -->
@@ -249,7 +266,7 @@
 
                                             <!-- 操作按钮 -->
                                             <VerticalStackLayout Grid.Column="2" Spacing="4">
-                                                <Button Text="详情"
+                                                <Button Text="{Binding LocalizedTexts.Details}"
                                                         BackgroundColor="#3B82F6"
                                                         TextColor="White"
                                                         FontSize="10"
@@ -258,7 +275,7 @@
                                                         Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ViewRecordDetailCommand}"
                                                         CommandParameter="{Binding .}"/>
 
-                                                <Button Text="编辑"
+                                                <Button Text="{Binding LocalizedTexts.Edit}"
                                                         BackgroundColor="#10B981"
                                                         TextColor="White"
                                                         FontSize="10"

@@ -1,23 +1,33 @@
-using System.Text.Json;
-using System.IO.Compression;
-using Scheduler.Models;
+// 引入必要的命名空间 / Import necessary namespaces
+using System.Text.Json;        // JSON序列化 / JSON serialization
+using System.IO.Compression;   // 文件压缩 / File compression
+using Scheduler.Models;        // 数据模型 / Data models
 
 namespace Scheduler.Services
 {
     /// <summary>
-    /// 备份恢复服务
+    /// 备份恢复服务 / Backup and Restore Service
+    /// 负责数据备份、恢复和导出功能
+    /// Responsible for data backup, restore and export functionality
     /// </summary>
     public class BackupService
     {
+        // 数据库服务实例 / Database service instance
         private readonly DatabaseService _databaseService;
+        // 备份目录路径 / Backup directory path
         private readonly string _backupDirectory;
 
+        /// <summary>
+        /// 构造函数 / Constructor
+        /// 初始化备份恢复服务 / Initialize backup and restore service
+        /// </summary>
+        /// <param name="databaseService">数据库服务 / Database service</param>
         public BackupService(DatabaseService databaseService)
         {
             _databaseService = databaseService;
             _backupDirectory = Path.Combine(FileSystem.AppDataDirectory, "Backups");
-            
-            // 确保备份目录存在
+
+            // 确保备份目录存在 / Ensure backup directory exists
             if (!Directory.Exists(_backupDirectory))
             {
                 Directory.CreateDirectory(_backupDirectory);
@@ -25,8 +35,11 @@ namespace Scheduler.Services
         }
 
         /// <summary>
-        /// 创建完整备份
+        /// 创建完整备份 / Create complete backup
+        /// 备份所有应用数据到压缩文件
+        /// Backup all application data to compressed file
         /// </summary>
+        /// <returns>备份文件路径 / Backup file path</returns>
         public async Task<string> CreateBackupAsync()
         {
             try
@@ -46,7 +59,7 @@ namespace Scheduler.Services
                     NotificationRecords = await _databaseService.GetUserNotificationsAsync(limit: int.MaxValue)
                 };
 
-                // 序列化为JSON
+                // 序列化为JSON / Serialize to JSON
                 var jsonOptions = new JsonSerializerOptions
                 {
                     WriteIndented = true,
@@ -234,7 +247,7 @@ namespace Scheduler.Services
         /// <summary>
         /// 删除备份文件
         /// </summary>
-        public async Task<bool> DeleteBackupAsync(string backupPath)
+        public Task<bool> DeleteBackupAsync(string backupPath)
         {
             try
             {
@@ -242,14 +255,14 @@ namespace Scheduler.Services
                 {
                     File.Delete(backupPath);
                     System.Diagnostics.Debug.WriteLine($"备份文件已删除: {backupPath}");
-                    return true;
+                    return Task.FromResult(true);
                 }
-                return false;
+                return Task.FromResult(false);
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"删除备份文件失败: {ex.Message}");
-                return false;
+                return Task.FromResult(false);
             }
         }
 
@@ -268,7 +281,7 @@ namespace Scheduler.Services
         /// <summary>
         /// 验证备份数据
         /// </summary>
-        private async Task<ValidationResult> ValidateBackupDataAsync(BackupData backupData)
+        private Task<ValidationResult> ValidateBackupDataAsync(BackupData backupData)
         {
             var result = new ValidationResult();
 
@@ -303,7 +316,7 @@ namespace Scheduler.Services
                 result.AddError("支付记录数据缺失");
             }
 
-            return result;
+            return Task.FromResult(result);
         }
 
         /// <summary>

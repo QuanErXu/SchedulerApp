@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    通知测试视图 / Notification Test View
+    用于测试通知功能和权限管理的调试页面
+    Debug page for testing notification functionality and permission management
+-->
+<ContentPage x:Class="Scheduler.Views.NotificationTestView"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:Scheduler.ViewModels"
+             xmlns:converters="clr-namespace:Scheduler.Converters"
+             x:DataType="viewmodels:NotificationTestViewModel"
+             Title="{Binding LocalizedTexts.NotificationFunctionTest}">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <!-- 整数转布尔值转换器 / Integer to Boolean Converter -->
+            <converters:IntToBoolConverter x:Key="IntToBoolConverter" />
+            <!-- 字符串转布尔值转换器 / String to Boolean Converter -->
+            <converters:StringToBoolConverter x:Key="StringToBoolConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+
+            <!-- 即将开始的班次选择区域 / Upcoming Shifts Selection Area -->
+            <Border BackgroundColor="LightBlue" Padding="15" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Spacing="15">
+
+                    <!-- 标题和刷新按钮 / Title and Refresh Button -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0"
+                               Text=" Select Upcoming Shifts"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               VerticalOptions="Center" />
+
+                        <Button Grid.Column="1"
+                                Text=" Refresh"
+                                Command="{Binding RefreshShiftsCommand}"
+                                BackgroundColor="#4CAF50"
+                                TextColor="White"
+                                CornerRadius="5"
+                                Padding="10,5" />
+                    </Grid>
+
+                    <!-- 加载指示器 / Loading Indicator -->
+                    <ActivityIndicator IsVisible="{Binding IsLoadingShifts}"
+                                       IsRunning="{Binding IsLoadingShifts}"
+                                       Color="#2196F3" />
+
+                    <!-- 班次列表 / Shifts List -->
+                    <CollectionView ItemsSource="{Binding UpcomingShifts}"
+                                    IsVisible="{Binding UpcomingShifts.Count, Converter={StaticResource IntToBoolConverter}}"
+                                    SelectionMode="None">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Padding="10" RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,*">
+
+                                    <!-- 选择框 / Checkbox -->
+                                    <CheckBox Grid.Row="0" Grid.Column="0" Grid.RowSpan="3"
+                                              IsChecked="{Binding IsSelected}"
+                                              VerticalOptions="Center" />
+
+                                    <!-- 班次信息 / Shift Information -->
+                                    <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="5">
+
+                                        <!-- 雇主名称 / Employer Name -->
+                                        <Label Text="{Binding EmployerName}"
+                                               FontSize="16"
+                                               FontAttributes="Bold"
+                                               TextColor="#1976D2" />
+
+                                        <!-- 时间信息 / Time Information -->
+                                        <Label Text="{Binding DateTimeRangeDisplay}"
+                                               FontSize="14"
+                                               TextColor="#424242" />
+
+                                        <!-- 地点信息 / Location Information -->
+                                        <Label Text="{Binding Location, StringFormat='地点: {0}'}"
+                                               FontSize="12"
+                                               TextColor="#666666"
+                                               IsVisible="{Binding HasLocation}" />
+
+                                        <!-- 工作详情 / Work Details -->
+                                        <Label Text="{Binding WorkDetailsDisplay}"
+                                               FontSize="12"
+                                               TextColor="#666666" />
+                                    </VerticalStackLayout>
+
+                                    <!-- 分隔线 / Separator -->
+                                    <BoxView Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                                             HeightRequest="1"
+                                             BackgroundColor="#E0E0E0"
+                                             Margin="0,10,0,0" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <!-- 无班次提示 / No Shifts Message -->
+                    <Label Text="未找到即将开始的班次（未来24小时内）"
+                           FontSize="14"
+                           TextColor="#666666"
+                           HorizontalOptions="Center"
+                           IsVisible="{Binding UpcomingShifts.Count, Converter={StaticResource IntToBoolConverter}, ConverterParameter=true}" />
+
+                    <!-- 选择状态显示 / Selection Status -->
+                    <Label Text="{Binding SelectedShifts.Count, StringFormat='已选择 {0} 个班次'}"
+                           FontSize="14"
+                           FontAttributes="Bold"
+                           TextColor="#2196F3"
+                           HorizontalOptions="Center"
+                           IsVisible="{Binding SelectedShifts.Count, Converter={StaticResource IntToBoolConverter}}" />
+
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- 发送通知按钮 / Send Notification Button -->
+            <Button Text=" Send Notifications for Selected Shifts"
+                    Command="{Binding SendNotificationCommand}"
+                    BackgroundColor="#FF5722"
+                    TextColor="White"
+                    CornerRadius="8"
+                    Padding="15"
+                    FontSize="16"
+                    FontAttributes="Bold" />
+
+            <!-- 分隔线 / Separator -->
+            <BoxView HeightRequest="2" BackgroundColor="#E0E0E0" Margin="0,10" />
+
+            <!-- 测试功能区域 / Test Functions Area -->
+            <Border BackgroundColor="LightGray" Padding="15" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Spacing="15">
+
+                    <Label Text="Test Notification Functions"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center" />
+
+                    <!-- Select notification delay time (seconds) / 选择通知延迟时间（秒） -->
+                    <Label Text="Select Notification Delay (seconds) "
+                           FontSize="14"
+                           HorizontalOptions="Center" />
+
+                    <!-- Input for delay seconds / 输入延迟秒数 -->
+                    <Entry x:Name="Entry"
+                           Placeholder="Enter delay seconds "
+                           Keyboard="Numeric"
+                           Text="{Binding DelaySeconds, Mode=TwoWay}" />
+
+                    <!-- 测试按钮组 / Test Buttons Group -->
+                    <VerticalStackLayout Spacing="10">
+                        <Button Text="Test Instant Notification "
+                                Command="{Binding TestInstantNotificationCommand}"
+                                BackgroundColor="#4CAF50"
+                                TextColor="White"
+                                CornerRadius="8" />
+
+                        <Button Text="Test Delayed Notification "
+                                Command="{Binding TestDelayedNotificationCommand}"
+                                BackgroundColor="#2196F3"
+                                TextColor="White"
+                                CornerRadius="8" />
+                    </VerticalStackLayout>
+
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- 状态消息 / Status Message -->
+            <Label Text="{Binding StatusMessage}"
+                   FontSize="14"
+                   TextColor="#666666"
+                   HorizontalOptions="Center"
+                   IsVisible="{Binding StatusMessage, Converter={StaticResource StringToBoolConverter}}" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

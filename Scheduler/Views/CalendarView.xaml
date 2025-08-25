@@ -1,53 +1,60 @@
 <?xml version="1.0" encoding="utf-8" ?>
+<!--
+    日历视图 / Calendar View
+    显示工作班次的日历界面，支持月视图和周视图切换
+    Calendar interface for displaying work shifts, supports monthly and weekly view switching
+-->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:system="clr-namespace:System;assembly=netstandard"
              x:Class="Scheduler.Views.CalendarView"
              Title="{Binding Title}">
 
+    <!-- 下拉刷新容器 / Pull-to-refresh container -->
+    <!-- 修复：优化RefreshView和ScrollView结构，避免Android平台触摸冲突 -->
+    <!-- Fix: Optimize RefreshView and ScrollView structure to avoid touch conflicts on Android -->
     <RefreshView IsRefreshing="{Binding IsRefreshing}"
                  Command="{Binding RefreshCommand}">
         <ScrollView>
             <VerticalStackLayout Padding="16" Spacing="16">
 
-
-
-                <Frame BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#374151}"
-       HasShadow="True" CornerRadius="12" Padding="12">
-                    <!-- 使用两行Grid布局，将按钮分为两排显示 -->
+                <!-- 日历控制面板 / Calendar control panel -->
+                <Border BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#374151}"
+                        StrokeThickness="0" Padding="12">
+                    <!-- 两行按钮布局 / Two-row button layout -->
                     <Grid RowDefinitions="Auto,Auto"
-          RowSpacing="8">
+                          RowSpacing="8">
 
-                        <!-- 第一行按钮区域 - 显示4个按钮 -->
+                        <!-- 第一行按钮区域 / First row button area -->
                         <Grid Grid.Row="0"
-              ColumnDefinitions="Auto,*,Auto,Auto"
-              ColumnSpacing="8">
+                              ColumnDefinitions="Auto,*,Auto,Auto"
+                              ColumnSpacing="8">
 
-                            <!-- 上一页按钮 -->
+                            <!-- 上一页按钮 / Previous page button -->
                             <Button Grid.Column="0"
-                    Text="&lt;"
-                    BackgroundColor="#6B7280"
-                    TextColor="White"
-                    WidthRequest="40"
-                    HeightRequest="40"
-                    FontSize="16"
-                    Command="{Binding NavigatePreviousCommand}"/>
+                                    Text="&lt;"
+                                    BackgroundColor="#6B7280"
+                                    TextColor="White"
+                                    WidthRequest="40"
+                                    HeightRequest="40"
+                                    FontSize="16"
+                                    Command="{Binding NavigatePreviousCommand}"/>
 
-                            <!-- 视图模式切换按钮 -->
+                            <!-- 视图模式切换按钮 / View mode switch button -->
                             <Button Grid.Column="1"
-                    Text="{Binding ViewMode, StringFormat='{0} View'}"
-                    BackgroundColor="#3B82F6"
-                    TextColor="White"
-                    FontSize="14"
-                    Command="{Binding SwitchViewModeCommand}"/>
+                                    Text="{Binding ViewMode, StringFormat='{0} View'}"
+                                    BackgroundColor="#3B82F6"
+                                    TextColor="White"
+                                    FontSize="14"
+                                    Command="{Binding SwitchViewModeCommand}"/>
 
-                            <!-- 下一页按钮 -->
+                            <!-- 下一页按钮 / Next page button -->
                             <Button Grid.Column="2"
-                    Text="&gt;"
-                    BackgroundColor="#6B7280"
-                    TextColor="White"
-                    WidthRequest="40"
-                    HeightRequest="40"
+                                    Text="&gt;"
+                                    BackgroundColor="#6B7280"
+                                    TextColor="White"
+                                    WidthRequest="40"
+                                    HeightRequest="40"
                     FontSize="16"
                     Command="{Binding NavigateNextCommand}"/>
 
@@ -89,7 +96,7 @@
                     WidthRequest="40" />
                         </Grid>
                     </Grid>
-                </Frame>
+                </Border>
 
                 <!-- Date Title -->
                 <Label Text="{Binding DisplayTitle}"
@@ -99,10 +106,9 @@
                        TextColor="{AppThemeBinding Light=#1F2937, Dark=#F9FAFB}"/>
 
                 <!-- Month View -->
-                <Frame BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#374151}"
-                       HasShadow="True"
-                       CornerRadius="12"
-                       IsVisible="{Binding IsMonthView}">
+                <Border BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#374151}"
+                        StrokeThickness="0"
+                        IsVisible="{Binding IsMonthView}">
                     <VerticalStackLayout Spacing="8">
 
                         <!-- Day Headers -->
@@ -162,14 +168,15 @@
                                         </VerticalStackLayout>
 
                                         <Border.GestureRecognizers>
-                                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.AddShiftCommand}"/>
+                                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DateClickedCommand}"
+                                                                  CommandParameter="{Binding .}"/>
                                         </Border.GestureRecognizers>
                                     </Border>
                                 </DataTemplate>
                             </CollectionView.ItemTemplate>
                         </CollectionView>
                     </VerticalStackLayout>
-                </Frame>
+                </Border>
 
                 <!-- Week View -->
                 <Frame BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#374151}"
@@ -280,16 +287,17 @@
                             </Label>
                         </Frame>
 
-                        <!-- 24-Hour Timeline -->
+                        <!-- 24-Hour Timeline with Continuous Shift Blocks -->
                         <ScrollView>
                             <CollectionView ItemsSource="{Binding DayTimeline}">
                                 <CollectionView.ItemTemplate>
                                     <DataTemplate>
-                                        <Grid Padding="8" ColumnDefinitions="80,*" ColumnSpacing="12">
+                                        <Grid Padding="4,2" ColumnDefinitions="80,*" ColumnSpacing="8" HeightRequest="60">
 
-                                            <!-- Time Label -->
+                                            <!-- Time Label Column -->
                                             <VerticalStackLayout Grid.Column="0"
-                                                                 VerticalOptions="Start">
+                                                                 VerticalOptions="Start"
+                                                                 HorizontalOptions="Center">
                                                 <Label Text="{Binding TimeLabel}"
                                                        FontSize="14"
                                                        FontAttributes="{Binding IsCurrentHour, Converter={StaticResource BoolToFontAttributesConverter}}"
@@ -302,56 +310,90 @@
                                                          HeightRequest="2"
                                                          HorizontalOptions="Center"
                                                          IsVisible="{Binding IsCurrentHour}"/>
+
+                                                <!-- Conflict Indicator -->
+                                                <BoxView BackgroundColor="{Binding ConflictColor}"
+                                                         WidthRequest="6"
+                                                         HeightRequest="6"
+                                                         CornerRadius="3"
+                                                         HorizontalOptions="Center"
+                                                         IsVisible="{Binding HasConflicts}"
+                                                         Margin="0,2,0,0"/>
                                             </VerticalStackLayout>
 
-                                            <!-- Hour Content -->
-                                            <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                            <!-- Hour Content with Continuous Shift Blocks -->
+                                            <Grid Grid.Column="1" HeightRequest="56">
 
                                                 <!-- Hour Separator Line -->
                                                 <BoxView BackgroundColor="{AppThemeBinding Light=#E5E7EB, Dark=#4B5563}"
                                                          HeightRequest="1"
-                                                         HorizontalOptions="Fill"/>
+                                                         HorizontalOptions="Fill"
+                                                         VerticalOptions="Start"/>
 
-                                                <!-- Shifts in this hour -->
-                                                <CollectionView ItemsSource="{Binding Shifts}">
+                                                <!-- Shift Blocks Container -->
+                                                <CollectionView ItemsSource="{Binding ShiftBlocks}"
+                                                               VerticalOptions="Fill">
                                                     <CollectionView.ItemTemplate>
                                                         <DataTemplate>
-                                                            <Frame Margin="0,2"
-                                                                   Padding="8"
-                                                                   CornerRadius="6"
-                                                                   BackgroundColor="#10B981"
-                                                                   HasShadow="False">
-                                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                                                    <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                                                        <Label FontAttributes="Bold"
-                                                                               FontSize="14"
-                                                                               TextColor="White">
-                                                                            <Label.Text>
-                                                                                <MultiBinding StringFormat="{}{0:HH:mm} - {1:HH:mm}">
-                                                                                    <Binding Path="StartTime"/>
-                                                                                    <Binding Path="EndTime"/>
-                                                                                </MultiBinding>
-                                                                            </Label.Text>
-                                                                        </Label>
-                                                                        <Label Text="{Binding Description}"
-                                                                               FontSize="12"
-                                                                               TextColor="White"/>
-                                                                        <Label Text="{Binding Location}"
-                                                                               FontSize="10"
-                                                                               TextColor="#E5E7EB"/>
-                                                                    </VerticalStackLayout>
+                                                            <Grid>
+                                                                <!-- Continuous Background Block -->
+                                                                <Frame BackgroundColor="{Binding StatusColor}"
+                                                                       CornerRadius="4"
+                                                                       HasShadow="False"
+                                                                       Padding="0"
+                                                                       Opacity="0.7"
+                                                                       HorizontalOptions="Fill"
+                                                                       VerticalOptions="Fill"
+                                                                       Margin="2,0"/>
 
-                                                                    <Button Grid.Column="1"
-                                                                            Text="Edit"
-                                                                            BackgroundColor="#3B82F6"
-                                                                            TextColor="White"
-                                                                            FontSize="10"
-                                                                            WidthRequest="50"
-                                                                            HeightRequest="30"
-                                                                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.EditShiftCommand}"
-                                                                            CommandParameter="{Binding .}"/>
-                                                                </Grid>
-                                                            </Frame>
+                                                                <!-- Content (only shown in start hour) -->
+                                                                <Frame Padding="8"
+                                                                       BackgroundColor="Transparent"
+                                                                       HasShadow="False"
+                                                                       IsVisible="{Binding IsStartHour}"
+                                                                       HorizontalOptions="Fill"
+                                                                       VerticalOptions="Fill">
+                                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                                        <VerticalStackLayout Grid.Column="0" Spacing="1">
+                                                                            <Label Text="{Binding TimeText}"
+                                                                                   FontAttributes="Bold"
+                                                                                   FontSize="12"
+                                                                                   TextColor="White"/>
+                                                                            <Label Text="{Binding Description}"
+                                                                                   FontSize="11"
+                                                                                   TextColor="White"
+                                                                                   LineBreakMode="TailTruncation"/>
+                                                                            <Label Text="{Binding Location}"
+                                                                                   FontSize="10"
+                                                                                   TextColor="#E5E7EB"
+                                                                                   LineBreakMode="TailTruncation"/>
+                                                                            <Label Text="{Binding DurationText}"
+                                                                                   FontSize="9"
+                                                                                   TextColor="#D1D5DB"/>
+                                                                        </VerticalStackLayout>
+
+                                                                        <Button Grid.Column="1"
+                                                                                Text="{Binding LocalizedTexts.Edit}"
+                                                                                BackgroundColor="#3B82F6"
+                                                                                TextColor="White"
+                                                                                FontSize="9"
+                                                                                WidthRequest="45"
+                                                                                HeightRequest="25"
+                                                                                CornerRadius="4"
+                                                                                Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.EditShiftCommand}"
+                                                                                CommandParameter="{Binding Shift}"/>
+                                                                    </Grid>
+                                                                </Frame>
+
+                                                                <!-- Middle/End hour indicator -->
+                                                                <Label Text="⋮"
+                                                                       FontSize="16"
+                                                                       TextColor="White"
+                                                                       HorizontalOptions="Center"
+                                                                       VerticalOptions="Center"
+                                                                       IsVisible="{Binding IsMiddleHour}"
+                                                                       Opacity="0.8"/>
+                                                            </Grid>
                                                         </DataTemplate>
                                                     </CollectionView.ItemTemplate>
                                                 </CollectionView>
@@ -360,7 +402,7 @@
                                                 <BoxView HeightRequest="40"
                                                          BackgroundColor="Transparent"
                                                          IsVisible="{Binding HasShifts, Converter={StaticResource InverseBoolConverter}}"/>
-                                            </VerticalStackLayout>
+                                            </Grid>
                                         </Grid>
                                     </DataTemplate>
                                 </CollectionView.ItemTemplate>
@@ -368,52 +410,14 @@
                         </ScrollView>
                     </VerticalStackLayout>
                 </Frame>
-
-                <!-- Bottom Action Bar -->
-                <Frame BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#374151}"
-                       HasShadow="True" CornerRadius="12" Padding="12">
-                    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="12">
-
-                        <!-- Conflicts Button -->
-                        <Button Grid.Column="0"
-                                BackgroundColor="#F59E0B"
-                                TextColor="White"
-                                FontSize="14">
-                            <Button.Text>
-                                <MultiBinding StringFormat="Conflicts: {0}">
-                                    <Binding Path="ConflictCount"/>
-                                </MultiBinding>
-                            </Button.Text>
-                            <Button.Command>
-                                <Binding Path="ResolveConflictCommand"/>
-                            </Button.Command>
-                        </Button>
-
-                        <!-- Filter Button -->
-                        <Button Grid.Column="1"
-                                Text="Filter"
-                                BackgroundColor="#6B7280"
-                                TextColor="White"
-                                FontSize="14"
-                                Command="{Binding FilterByEmployerCommand}"/>
-
-                        <!-- Sync Button -->
-                        <Button Grid.Column="2"
-                                Text="Sync"
-                                BackgroundColor="#3B82F6"
-                                TextColor="White"
-                                FontSize="14"
-                                Command="{Binding RefreshCommand}"/>
-
-                        <!-- Export Button -->
-                        <Button Grid.Column="3"
-                                Text="Export"
+                <!-- 截图按钮 / Screenshot Button -->
+                <Button Grid.Column="0"
+                                Text="📷 "
                                 BackgroundColor="#8B5CF6"
                                 TextColor="White"
-                                FontSize="14"/>
-                    </Grid>
-                </Frame>
-
+                                FontSize="14"
+                                Command="{Binding TakeScreenshotCommand}"/>
+      
             </VerticalStackLayout>
         </ScrollView>
     </RefreshView>

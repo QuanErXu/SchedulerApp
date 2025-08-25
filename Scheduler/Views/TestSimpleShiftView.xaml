@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Scheduler.Views.TestSimpleShiftView"
+             Title="Test Shift View"
+             BackgroundColor="#F8F9FA"
+             Shell.FlyoutBehavior="Disabled"
+             Shell.TabBarIsVisible="False">
+
+    <VerticalStackLayout Padding="20" Spacing="20">
+        <Label Text="✅ 测试班次管理页面"
+               FontSize="24"
+               FontAttributes="Bold"
+               HorizontalOptions="Center"
+               TextColor="#28A745"/>
+
+        <Label Text="如果您能看到这个页面，说明导航工作正常！"
+               FontSize="16"
+               HorizontalOptions="Center"
+               TextColor="#333"/>
+
+        <Label Text="现在可以尝试导航到完整的 SimpleShiftView 页面。"
+               FontSize="14"
+               HorizontalOptions="Center"
+               TextColor="#666"/>
+
+        <Button Text="打开完整的 Schedule 页面"
+                BackgroundColor="#28A745"
+                TextColor="White"
+                FontSize="16"
+                HeightRequest="50"
+                CornerRadius="25"
+                Clicked="OnOpenFullPageClicked"/>
+
+        <Button Text="返回主页"
+                BackgroundColor="#007ACC"
+                TextColor="White"
+                FontSize="16"
+                HeightRequest="50"
+                CornerRadius="25"
+                Clicked="OnBackButtonClicked"/>
+    </VerticalStackLayout>
+
+</ContentPage>

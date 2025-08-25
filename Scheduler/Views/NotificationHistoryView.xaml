@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    通知历史视图 / Notification History View
+    显示应用程序发送的通知历史记录
+    Display history of notifications sent by the application
+-->
+<ContentPage x:Class="Scheduler.Views.NotificationHistoryView"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:Scheduler.ViewModels"
+             xmlns:models="clr-namespace:Scheduler.Models"
+             x:DataType="viewmodels:NotificationHistoryViewModel"
+             Title="{Binding LocalizedTexts.NotificationHistory}">
+
+    <!-- 页面内容 / Page content -->
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- 简化的测试区域 / Simplified test section -->
+        <Frame Grid.Row="0" BackgroundColor="#E8F5E8" HasShadow="True" Padding="20" Margin="15,15,15,10" CornerRadius="12">
+            <StackLayout Spacing="20">
+
+                <!-- 标题和测试按钮 / Title and test button -->
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="15">
+                    <Label Grid.Column="0"
+                           Text="班次通知测试 / Shift Notification Test"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           VerticalOptions="Center"
+                           TextColor="#2E7D32" />
+                    <Button Grid.Column="1"
+                            Text="Test"
+                            Command="{Binding SendTestNotificationCommand}"
+                            BackgroundColor="#4CAF50"
+                            TextColor="White"
+                            FontSize="14"
+                            Padding="15,8"
+                            CornerRadius="20"
+                            IsEnabled="{Binding HasSelectedShift}" />
+                </Grid>
+
+                <!-- 待提示班次列表 / Shifts to be reminded list -->
+                <CollectionView ItemsSource="{Binding ShiftsWithNotifications}"
+                                EmptyView="暂无待提示的班次 / No shifts to be reminded"
+                                MaximumHeightRequest="300">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:Shift">
+                            <Frame BackgroundColor="White"
+                                   HasShadow="False"
+                                   CornerRadius="10"
+                                   Padding="15"
+                                   Margin="0,5">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="15">
+                                    <!-- 勾选框 / Checkbox -->
+                                    <CheckBox Grid.Column="0"
+                                              IsChecked="{Binding IsSelected}"
+                                              Color="#4CAF50"
+                                              VerticalOptions="Center">
+                                        <CheckBox.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:NotificationHistoryViewModel}}, Path=ToggleShiftSelectionCommand}"
+                                                                  CommandParameter="{Binding .}"/>
+                                        </CheckBox.GestureRecognizers>
+                                    </CheckBox>
+
+                                    <!-- 班次信息 / Shift information -->
+                                    <StackLayout Grid.Column="1" Spacing="5">
+                                        <Label Text="{Binding EmployerName}"
+                                               FontSize="16"
+                                               FontAttributes="Bold"
+                                               TextColor="#1976D2" />
+                                        <Label FontSize="14" TextColor="#666">
+                                            <Label.FormattedText>
+                                                <FormattedString>
+                                                    <Span Text="📅 " />
+                                                    <Span Text="{Binding StartTime, StringFormat='{0:MM/dd HH:mm}'}" />
+                                                    <Span Text=" - " />
+                                                    <Span Text="{Binding EndTime, StringFormat='{0:HH:mm}'}" />
+                                                </FormattedString>
+                                            </Label.FormattedText>
+                                        </Label>
+                                        <Label FontSize="12" TextColor="#999"
+                                               Text="{Binding ReminderMinutes, StringFormat='🔔 提前 {0} 分钟提醒 / Remind {0} minutes in advance'}" />
+                                    </StackLayout>
+                                </Grid>
+                            </Frame>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+            </StackLayout>
+        </Frame>
+
+        <!-- 下拉框展开区域 / Dropdown expansion area -->
+        <Frame Grid.Row="1"
+               BackgroundColor="#F3E5F5"
+               HasShadow="True"
+               CornerRadius="12"
+               Padding="20"
+               Margin="15,10,15,15"
+               IsVisible="{Binding IsNotificationDetailsVisible}">
+            <StackLayout Spacing="15">
+
+                <!-- 提示信息标题 / Notification details title -->
+                <Label Text="通知详情 / Notification Details"
+                       FontSize="16"
+                       FontAttributes="Bold"
+                       TextColor="#7B1FA2"
+                       HorizontalOptions="Center" />
+
+                <!-- 选中班次的通知信息 / Selected shift notification info -->
+                <Frame BackgroundColor="White"
+                       HasShadow="False"
+                       CornerRadius="8"
+                       Padding="15">
+                    <StackLayout Spacing="10" IsVisible="{Binding SelectedShift, Converter={StaticResource IsNotNullConverter}}">
+                        <Label Text="{Binding SelectedShift.EmployerName, StringFormat='雇主: {0} / Employer: {0}'}"
+                               FontSize="14"
+                               FontAttributes="Bold"
+                               TextColor="#1976D2" />
+                        <Label FontSize="13" TextColor="#666">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="工作时间 / Work Time: " />
+                                    <Span Text="{Binding SelectedShift.StartTime, StringFormat='{0:yyyy/MM/dd HH:mm}'}" />
+                                    <Span Text=" - " />
+                                    <Span Text="{Binding SelectedShift.EndTime, StringFormat='{0:HH:mm}'}" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                        <Label FontSize="13" TextColor="#666">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="工作地点 / Location: " />
+                                    <Span Text="{Binding SelectedShift.Location}" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                        <Label FontSize="13" TextColor="#666">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="提醒时间 / Reminder: 提前 " />
+                                    <Span Text="{Binding SelectedShift.ReminderMinutes}" />
+                                    <Span Text=" 分钟 / minutes in advance" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                        <Label FontSize="13" TextColor="#4CAF50" FontAttributes="Bold">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="通知内容 / Notification Message: " />
+                                    <Span Text="{Binding NotificationMessage}" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                    </StackLayout>
+                </Frame>
+
+                <!-- 关闭按钮 / Close button -->
+                <Button Text="关闭 / Close"
+                        Command="{Binding CloseNotificationDetailsCommand}"
+                        BackgroundColor="#9C27B0"
+                        TextColor="White"
+                        CornerRadius="20"
+                        Padding="15,8"
+                        HorizontalOptions="Center"
+                        WidthRequest="120" />
+
+            </StackLayout>
+        </Frame>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:Scheduler.ViewModels"
+             x:Class="Scheduler.Views.SimpleShiftViewSimple"
+             x:DataType="viewmodels:SimpleShiftViewModel"
+             Title="Simple Shift Management"
+             BackgroundColor="#F8F9FA"
+             Shell.FlyoutBehavior="Disabled"
+             Shell.TabBarIsVisible="False">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+
+            <!-- 页面标题 -->
+            <Label Text="班次管理 (简化版)"
+                   FontSize="24"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"
+                   TextColor="#007ACC"/>
+
+            <!-- 状态信息 -->
+            <Label Text="页面加载成功！"
+                   FontSize="16"
+                   HorizontalOptions="Center"
+                   TextColor="#28A745"/>
+
+            <!-- 雇主选择 -->
+            <VerticalStackLayout Spacing="10">
+                <Label Text="选择雇主:"
+                       FontSize="16"
+                       FontAttributes="Bold"/>
+                <Picker ItemsSource="{Binding Employers}"
+                        ItemDisplayBinding="{Binding Name}"
+                        SelectedItem="{Binding SelectedEmployer}"
+                        Title="请选择雇主"/>
+            </VerticalStackLayout>
+
+            <!-- 时薪显示 -->
+            <VerticalStackLayout Spacing="10">
+                <Label Text="时薪:"
+                       FontSize="16"
+                       FontAttributes="Bold"/>
+                <Entry Text="{Binding HourlyRate}"
+                       Placeholder="输入时薪"
+                       Keyboard="Numeric"/>
+            </VerticalStackLayout>
+
+            <!-- 操作按钮 -->
+            <VerticalStackLayout Spacing="15">
+                <Button Text="保存班次"
+                        BackgroundColor="#28A745"
+                        TextColor="White"
+                        FontSize="16"
+                        HeightRequest="50"
+                        CornerRadius="25"
+                        Command="{Binding SaveShiftCommand}"/>
+
+                <Button Text="返回"
+                        BackgroundColor="#6C757D"
+                        TextColor="White"
+                        FontSize="16"
+                        HeightRequest="50"
+                        CornerRadius="25"
+                        Command="{Binding CancelCommand}"/>
+            </VerticalStackLayout>
+
+            <!-- 调试信息 -->
+            <Label Text="{Binding StatusMessage}"
+                   FontSize="14"
+                   HorizontalOptions="Center"
+                   TextColor="#666"/>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

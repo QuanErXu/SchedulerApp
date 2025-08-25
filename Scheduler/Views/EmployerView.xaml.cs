@@ -1,27 +1,45 @@
+// 引入视图模型命名空间 / Import view model namespace
 using Scheduler.ViewModels;
 
 namespace Scheduler.Views;
 
 /// <summary>
-/// 雇主信息编辑页面
+/// 雇主信息编辑页面 / Employer Information Editing Page
+/// 用于创建和编辑雇主信息的表单页面
+/// Form page for creating and editing employer information
 /// </summary>
+/// <remarks>
+/// 该页面提供完整的雇主信息管理功能：
+/// This page provides complete employer information management functionality:
+/// - 雇主基本信息的输入和编辑 / Input and editing of basic employer information
+/// - 键盘输入处理和导航 / Keyboard input handling and navigation
+/// - 查询参数支持（用于编辑现有雇主） / Query parameter support (for editing existing employers)
+/// </remarks>
 [QueryProperty(nameof(EmployerId), "employerId")]
 public partial class EmployerView : ContentPage
 {
+    // 雇主视图模型实例 / Employer view model instance
     private readonly EmployerViewModel _viewModel;
 
+    /// <summary>
+    /// 构造函数 / Constructor
+    /// 初始化雇主视图并配置输入处理 / Initialize employer view and configure input handling
+    /// </summary>
+    /// <param name="viewModel">雇主视图模型 / Employer view model</param>
     public EmployerView(EmployerViewModel viewModel)
     {
+        // 初始化XAML组件 / Initialize XAML components
         InitializeComponent();
         _viewModel = viewModel;
         BindingContext = _viewModel;
 
-        // 配置Entry控件的键盘输入处理
-        ConfigureKeyboardHandling();
+        // 配置输入框处理 / Configure entry handling
+        ConfigureSimpleEntryHandling();
     }
 
     /// <summary>
-    /// 雇主ID查询参数
+    /// 雇主ID查询参数 / Employer ID query parameter
+    /// 用于编辑模式时传递雇主ID / Used to pass employer ID in edit mode
     /// </summary>
     public string EmployerId
     {
@@ -29,22 +47,26 @@ public partial class EmployerView : ContentPage
         {
             if (int.TryParse(value, out int employerId))
             {
-                // 在页面出现时初始化
+                // 编辑模式初始化 / Edit mode initialization
                 Loaded += async (s, e) => await _viewModel.InitializeAsync(employerId);
             }
             else
             {
-                // 新增模式
+                // 新增模式初始化 / Add mode initialization
                 Loaded += async (s, e) => await _viewModel.InitializeAsync();
             }
         }
     }
 
+    /// <summary>
+    /// 页面出现时的处理 / Handle page appearing
+    /// 确保视图模型正确初始化 / Ensure view model is properly initialized
+    /// </summary>
     protected override async void OnAppearing()
     {
         base.OnAppearing();
 
-        // 如果没有通过查询参数初始化，则使用默认初始化
+        // 如果没有通过查询参数初始化，则使用默认初始化 / Use default initialization if not initialized via query parameters
         if (_viewModel.PageTitle == "新增雇主" && _viewModel.EmployerId == 0)
         {
             await _viewModel.InitializeAsync();
@@ -52,191 +74,67 @@ public partial class EmployerView : ContentPage
     }
 
     /// <summary>
-    /// 配置键盘输入处理
+    /// 配置输入框处理 / Configure entry handling
+    /// 设置输入框之间的导航和焦点管理 / Set up navigation and focus management between entries
     /// </summary>
-    private void ConfigureKeyboardHandling()
+    private void ConfigureSimpleEntryHandling()
     {
         try
         {
-            // 设置初始焦点到第一个Entry
-            Loaded += (s, e) =>
-            {
-                MainThread.BeginInvokeOnMainThread(() =>
-                {
-                    NameEntry?.Focus();
-                });
-            };
+            // 配置输入框导航链 / Configure entry navigation chain
+            ConfigureEntryNavigation(NameEntry, ContactInfoEntry);
+            ConfigureEntryNavigation(ContactInfoEntry, WorkLocationEntry);
+            ConfigureEntryNavigation(WorkLocationEntry, HourlyRateEntry);
+            ConfigureEntryNavigation(HourlyRateEntry, PaymentCycleDaysEntry);
+            ConfigureEntryNavigation(PaymentCycleDaysEntry, null); // 最后一个输入框 / Last entry
 
-            // 为所有Entry控件配置焦点和键盘处理
-            ConfigureEntryKeyboardHandling(NameEntry);
-            ConfigureEntryKeyboardHandling(ContactInfoEntry);
-            ConfigureEntryKeyboardHandling(WorkLocationEntry);
-            ConfigureEntryKeyboardHandling(HourlyRateEntry);
-            ConfigureEntryKeyboardHandling(OvertimeMultiplierEntry);
-            ConfigureEntryKeyboardHandling(PaymentCycleDaysEntry);
-
-            // 配置Editor控件
-            ConfigureEditorKeyboardHandling(NotesEditor);
+            System.Diagnostics.Debug.WriteLine("EmployerView: 输入框处理配置完成 / Entry handling configuration completed");
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"EmployerView: 配置键盘处理失败 - {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"EmployerView: 配置输入框处理失败 / Failed to configure entry handling - {ex.Message}");
         }
     }
 
     /// <summary>
-    /// 配置Entry控件的键盘处理
+    /// 配置输入框导航 / Configure entry navigation
+    /// 设置当前输入框完成时跳转到下一个输入框 / Set up navigation to next entry when current entry is completed
     /// </summary>
-    private void ConfigureEntryKeyboardHandling(Entry entry)
+    /// <param name="currentEntry">当前输入框 / Current entry</param>
+    /// <param name="nextEntry">下一个输入框 / Next entry</param>
+    private void ConfigureEntryNavigation(Entry currentEntry, Entry? nextEntry)
     {
-        if (entry == null) return;
+        if (currentEntry == null) return;
 
         try
         {
-            // 确保Entry可以接收焦点
-            // IsTabStop在MAUI中不可用，使用其他方式确保焦点
-
-            // 处理焦点事件
-            entry.Focused += (s, e) =>
+            // 输入完成事件处理 / Completion event handling
+            currentEntry.Completed += (s, e) =>
             {
-                System.Diagnostics.Debug.WriteLine($"EmployerView: Entry {entry.StyleId ?? "Unknown"} 获得焦点");
-
-                // Android平台特定处理
-#if ANDROID
-                MainThread.BeginInvokeOnMainThread(() =>
+                try
                 {
-                    try
+                    if (nextEntry != null)
                     {
-                        // 确保软键盘显示
-                        if (entry.Handler?.PlatformView is AndroidX.AppCompat.Widget.AppCompatEditText androidEntry)
-                        {
-                            androidEntry.RequestFocus();
-
-                            // 显示软键盘
-                            var context = Platform.CurrentActivity ?? Android.App.Application.Context!;
-                            var inputMethodManager = context.GetSystemService(Android.Content.Context.InputMethodService) as Android.Views.InputMethods.InputMethodManager;
-                            inputMethodManager?.ShowSoftInput(androidEntry, Android.Views.InputMethods.ShowFlags.Implicit);
-                        }
+                        // 跳转到下一个输入框 / Navigate to next entry
+                        nextEntry.Focus();
                     }
-                    catch (Exception ex)
+                    else
                     {
-                        System.Diagnostics.Debug.WriteLine($"EmployerView: Android键盘处理失败 - {ex.Message}");
+                        // 最后一个输入框，跳转到备注编辑器 / Last entry, navigate to notes editor
+                        NotesEditor?.Focus();
                     }
-                });
-#endif
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"EmployerView: 输入框导航失败 / Entry navigation failed - {ex.Message}");
+                }
             };
 
-            entry.Unfocused += (s, e) =>
-            {
-                System.Diagnostics.Debug.WriteLine($"EmployerView: Entry {entry.StyleId ?? "Unknown"} 失去焦点");
-            };
-
-            // 处理文本变化事件
-            entry.TextChanged += (s, e) =>
-            {
-                System.Diagnostics.Debug.WriteLine($"EmployerView: Entry {entry.StyleId ?? "Unknown"} 文本变化: '{e.NewTextValue}'");
-            };
-
-            // 处理完成事件
-            entry.Completed += (s, e) =>
-            {
-                System.Diagnostics.Debug.WriteLine($"EmployerView: Entry {entry.StyleId ?? "Unknown"} 输入完成");
-
-                // 移动到下一个控件
-                MoveToNextEntry(entry);
-            };
+            System.Diagnostics.Debug.WriteLine($"EmployerView: 输入框导航配置完成 / Entry navigation configured - {currentEntry.AutomationId}");
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"EmployerView: 配置Entry键盘处理失败 - {ex.Message}");
-        }
-    }
-
-    /// <summary>
-    /// 配置Editor控件的键盘处理
-    /// </summary>
-    private void ConfigureEditorKeyboardHandling(Editor editor)
-    {
-        if (editor == null) return;
-
-        try
-        {
-            // IsTabStop在MAUI中不可用
-
-            editor.Focused += (s, e) =>
-            {
-                System.Diagnostics.Debug.WriteLine($"EmployerView: Editor {editor.StyleId ?? "Unknown"} 获得焦点");
-
-#if ANDROID
-                MainThread.BeginInvokeOnMainThread(() =>
-                {
-                    try
-                    {
-                        if (editor.Handler?.PlatformView is AndroidX.AppCompat.Widget.AppCompatEditText androidEditor)
-                        {
-                            androidEditor.RequestFocus();
-
-                            var context = Platform.CurrentActivity ?? Android.App.Application.Context;
-                            var inputMethodManager = context.GetSystemService(Android.Content.Context.InputMethodService) as Android.Views.InputMethods.InputMethodManager;
-                            inputMethodManager?.ShowSoftInput(androidEditor, Android.Views.InputMethods.ShowFlags.Implicit);
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        System.Diagnostics.Debug.WriteLine($"EmployerView: Android Editor键盘处理失败 - {ex.Message}");
-                    }
-                });
-#endif
-            };
-
-            editor.TextChanged += (s, e) =>
-            {
-                System.Diagnostics.Debug.WriteLine($"EmployerView: Editor {editor.StyleId ?? "Unknown"} 文本变化");
-            };
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"EmployerView: 配置Editor键盘处理失败 - {ex.Message}");
-        }
-    }
-
-    /// <summary>
-    /// 移动到下一个Entry控件
-    /// </summary>
-    private void MoveToNextEntry(Entry currentEntry)
-    {
-        try
-        {
-            Entry nextEntry = currentEntry switch
-            {
-                var e when e == NameEntry => ContactInfoEntry,
-                var e when e == ContactInfoEntry => WorkLocationEntry,
-                var e when e == WorkLocationEntry => HourlyRateEntry,
-                var e when e == HourlyRateEntry => OvertimeMultiplierEntry,
-                var e when e == OvertimeMultiplierEntry => PaymentCycleDaysEntry,
-                var e when e == PaymentCycleDaysEntry => null, // 最后一个Entry，移动到Editor
-                _ => null
-            };
-
-            if (nextEntry != null)
-            {
-                MainThread.BeginInvokeOnMainThread(() =>
-                {
-                    nextEntry.Focus();
-                });
-            }
-            else if (currentEntry == PaymentCycleDaysEntry)
-            {
-                // 移动到备注Editor
-                MainThread.BeginInvokeOnMainThread(() =>
-                {
-                    NotesEditor?.Focus();
-                });
-            }
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"EmployerView: 移动到下一个Entry失败 - {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"EmployerView: 配置输入框导航失败 / Failed to configure entry navigation - {ex.Message}");
         }
     }
 }

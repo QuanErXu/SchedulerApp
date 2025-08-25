@@ -4,13 +4,13 @@ using Android.OS;
 using Android.Views;
 using Android.Views.InputMethods;
 
-namespace MauiApp1
+namespace Scheduler
 {
     [Activity(
         Theme = "@style/Maui.SplashTheme",
         MainLauncher = true,
         ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density,
-        WindowSoftInputMode = SoftInput.AdjustResize)]
+        WindowSoftInputMode = SoftInput.AdjustResize | SoftInput.StateVisible)]
     public class MainActivity : MauiAppCompatActivity
     {
         protected override void OnCreate(Bundle? savedInstanceState)
@@ -22,32 +22,43 @@ namespace MauiApp1
         }
 
         /// <summary>
-        /// 配置键盘支持
+        /// 配置键盘支持 - 强制显示软键盘版本
         /// </summary>
         private void ConfigureKeyboardSupport()
         {
             try
             {
-                // 设置窗口标志以支持硬件键盘
+                // 强制显示软键盘配置（适用于虚拟机测试）
                 if (Window != null)
                 {
-                    Window.SetSoftInputMode(SoftInput.AdjustResize | SoftInput.StateHidden);
-
-                    // 确保可以接收键盘事件
-                    Window.AddFlags(WindowManagerFlags.KeepScreenOn);
-                }
-
-                // 获取输入法管理器
-                var inputMethodManager = GetSystemService(InputMethodService) as InputMethodManager;
-                if (inputMethodManager != null)
-                {
-                    // 确保输入法管理器正常工作
-                    System.Diagnostics.Debug.WriteLine("MainActivity: 输入法管理器已配置");
+                    // 使用强制显示键盘的配置
+                    Window.SetSoftInputMode(SoftInput.AdjustResize | SoftInput.StateVisible);
+                    System.Diagnostics.Debug.WriteLine("MainActivity: 使用强制显示键盘配置");
                 }
             }
             catch (System.Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"MainActivity: 配置键盘支持失败 - {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// 强制显示软键盘的方法
+        /// </summary>
+        public void ForceShowSoftKeyboard()
+        {
+            try
+            {
+                var inputMethodManager = (InputMethodManager?)GetSystemService(InputMethodService);
+                if (inputMethodManager != null && CurrentFocus != null)
+                {
+                    inputMethodManager.ShowSoftInput(CurrentFocus, ShowFlags.Forced);
+                    System.Diagnostics.Debug.WriteLine("MainActivity: 强制显示软键盘");
+                }
+            }
+            catch (System.Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"MainActivity: 强制显示软键盘失败 - {ex.Message}");
             }
         }
 

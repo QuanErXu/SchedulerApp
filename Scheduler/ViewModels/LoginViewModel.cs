@@ -1,22 +1,36 @@
-using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
+// 引入必要的命名空间 / Import necessary namespaces
+using CommunityToolkit.Mvvm.ComponentModel;  // MVVM组件模型 / MVVM component model
+using CommunityToolkit.Mvvm.Input;           // MVVM输入命令 / MVVM input commands
+using Scheduler.Services;                     // 应用服务 / Application services
 
 namespace Scheduler.ViewModels
 {
     /// <summary>
-    /// 登录页面视图模型
+    /// 登录页面视图模型 / Login Page ViewModel
+    /// 处理用户身份验证和登录逻辑
+    /// Handles user authentication and login logic
     /// </summary>
     public partial class LoginViewModel : BaseViewModel
     {
-        public LoginViewModel()
+        // 本地化服务实例 / Localization service instance
+        private readonly LocalizationService _localizationService;
+
+        /// <summary>
+        /// 构造函数 / Constructor
+        /// 初始化登录视图模型和相关服务 / Initialize login view model and related services
+        /// </summary>
+        /// <param name="localizationService">本地化服务 / Localization service</param>
+        /// <param name="autoCloseAlertService">自动关闭提示服务（可选） / Auto-close alert service (optional)</param>
+        public LoginViewModel(LocalizationService localizationService, IAutoCloseAlertService? autoCloseAlertService = null) : base(autoCloseAlertService)
         {
+            _localizationService = localizationService;
             Title = "Login";
 
-            // 设置默认占位符内容（测试阶段）
-            Username = "demo_user";
-            Password = "demo123";
+            // 开发环境默认值，生产环境应移除 / Development default values, should be removed in production
+            Username = "test";
+            Password = "text";
 
-            // 监听属性变化
+            // 监听属性变化以更新UI状态 / Listen to property changes to update UI state
             PropertyChanged += (sender, e) =>
             {
                 if (e.PropertyName == nameof(IsBusy))
@@ -25,6 +39,12 @@ namespace Scheduler.ViewModels
                 }
             };
         }
+
+        /// <summary>
+        /// 本地化文本集合 / Localized texts collection
+        /// 提供界面显示的本地化文本 / Provides localized texts for UI display
+        /// </summary>
+        public LocalizedTexts LocalizedTexts => new(_localizationService);
 
         #region Observable Properties
 

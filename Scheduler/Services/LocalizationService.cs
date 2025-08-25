@@ -7,25 +7,52 @@ using CommunityToolkit.Mvvm.Messaging;
 namespace Scheduler.Services
 {
     /// <summary>
-    /// 本地化服务
+    /// 本地化服务 - 提供应用程序的多语言支持和文化信息管理
+    /// Localization service - provides multi-language support and culture information management
     /// </summary>
+    /// <remarks>
+    /// 该服务采用单例模式，负责管理应用程序的本地化功能，包括：
+    /// - 动态语言切换（中文/英文）
+    /// - 资源字符串的获取和管理
+    /// - 文化信息的设置和同步
+    /// - 本地化变更的通知机制
+    /// - 与XAML数据绑定的集成支持
+    /// </remarks>
     public partial class LocalizationService : ObservableObject
     {
         private static LocalizationService? _instance;
         private readonly ResourceManager _resourceManager;
         private CultureInfo _currentCulture;
 
+        /// <summary>
+        /// 获取本地化服务的单例实例
+        /// Get singleton instance of localization service
+        /// </summary>
         public static LocalizationService Instance => _instance ??= new LocalizationService();
 
-        private LocalizationService()
+        /// <summary>
+        /// 构造函数，初始化资源管理器和当前文化信息
+        /// Constructor, initializes resource manager and current culture
+        /// </summary>
+        /// <remarks>
+        /// 初始化时会设置资源管理器指向AppResources.resx文件，
+        /// 并使用系统当前的文化信息作为默认设置
+        /// 支持依赖注入和单例模式两种使用方式
+        /// </remarks>
+        public LocalizationService()
         {
             _resourceManager = new ResourceManager("Scheduler.Resources.Strings.AppResources", typeof(LocalizationService).Assembly);
-            _currentCulture = CultureInfo.CurrentCulture;
+            _currentCulture = new CultureInfo("en"); // 默认设置为英文
         }
 
         /// <summary>
-        /// 当前文化信息
+        /// 当前文化信息 - 控制应用程序的语言和地区设置
+        /// Current culture information - controls application language and regional settings
         /// </summary>
+        /// <remarks>
+        /// 设置此属性时会同时更新系统的CurrentCulture和CurrentUICulture，
+        /// 并触发PropertyChanged事件通知所有绑定的UI元素更新显示
+        /// </remarks>
         public CultureInfo CurrentCulture
         {
             get => _currentCulture;
@@ -42,9 +69,14 @@ namespace Scheduler.Services
 
         /// <summary>
         /// 获取本地化字符串
+        /// Get localized string by resource key
         /// </summary>
-        /// <param name="key">资源键</param>
-        /// <returns>本地化字符串</returns>
+        /// <param name="key">资源键名，对应.resx文件中的键</param>
+        /// <returns>本地化后的字符串，如果找不到则返回键名本身</returns>
+        /// <remarks>
+        /// 该方法会根据当前的文化信息从相应的资源文件中获取字符串，
+        /// 支持中文（zh-CN）和英文（en-US）两种语言
+        /// </remarks>
         public string GetLocalizedString(string key)
         {
             try

@@ -13,22 +13,7 @@ namespace Scheduler
         {
             var window = new Window(new AppShell());
 
-            // 初始化示例数据
-            Task.Run(async () =>
-            {
-                try
-                {
-                    var sampleDataService = Handler?.MauiContext?.Services?.GetService<SampleDataService>();
-                    if (sampleDataService != null)
-                    {
-                        await sampleDataService.InitializeSampleDataAsync();
-                    }
-                }
-                catch (Exception ex)
-                {
-                    System.Diagnostics.Debug.WriteLine($"初始化数据失败: {ex.Message}");
-                }
-            });
+            // 数据库将在首次使用时自动初始化
 
             return window;
         }

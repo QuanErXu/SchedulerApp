@@ -1,22 +1,35 @@
+// 引入数据模型命名空间 / Import data models namespace
 using Scheduler.Models;
 
 namespace Scheduler.Services
 {
     /// <summary>
-    /// 班次管理服务
+    /// 班次管理服务 / Shift Management Service
+    /// 负责班次的冲突检测、时间验证和调度管理
+    /// Responsible for shift conflict detection, time validation and scheduling management
     /// </summary>
     public class ShiftManagementService
     {
+        // 数据库服务实例 / Database service instance
         private readonly DatabaseService _databaseService;
 
+        /// <summary>
+        /// 构造函数 / Constructor
+        /// 初始化班次管理服务 / Initialize shift management service
+        /// </summary>
+        /// <param name="databaseService">数据库服务 / Database service</param>
         public ShiftManagementService(DatabaseService databaseService)
         {
             _databaseService = databaseService;
         }
 
         /// <summary>
-        /// 检测班次冲突
+        /// 检测班次冲突 / Detect shift conflicts
+        /// 检查新班次与现有班次的时间冲突
+        /// Check time conflicts between new shift and existing shifts
         /// </summary>
+        /// <param name="newShift">新班次 / New shift</param>
+        /// <returns>冲突列表 / Conflict list</returns>
         public async Task<List<ShiftConflict>> DetectConflictsAsync(Shift newShift)
         {
             var conflicts = new List<ShiftConflict>();
@@ -39,13 +52,17 @@ namespace Scheduler.Services
         }
 
         /// <summary>
-        /// 验证班次时间安排
+        /// 验证班次时间安排 / Validate shift timing
+        /// 检查班次时间的合理性和有效性
+        /// Check reasonableness and validity of shift timing
         /// </summary>
+        /// <param name="shift">班次对象 / Shift object</param>
+        /// <returns>验证结果 / Validation result</returns>
         public async Task<ShiftValidationResult> ValidateShiftTimingAsync(Shift shift)
         {
             var result = new ShiftValidationResult { IsValid = true };
 
-            // 基本时间验证
+            // 基本时间验证 / Basic time validation
             if (shift.StartTime >= shift.EndTime)
             {
                 result.IsValid = false;

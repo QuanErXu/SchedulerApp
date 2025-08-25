@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
+<!--
+    登录视图 / Login View
+    用户身份验证页面，应用程序的入口点
+    User authentication page, entry point of the application
+-->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:viewmodels="clr-namespace:Scheduler.ViewModels"
@@ -9,8 +14,8 @@
 
     <ScrollView>
         <VerticalStackLayout Spacing="0" VerticalOptions="FillAndExpand">
-            
-            <!-- 顶部装饰区域（扩展到状态栏） -->
+
+            <!-- 顶部装饰区域 / Top decoration area -->
             <Frame BackgroundColor="#007ACC"
                    HasShadow="False"
                    CornerRadius="0"
@@ -18,7 +23,7 @@
                    HeightRequest="250"
                    Margin="0,-50,0,0">
                 <Grid>
-                    <!-- 背景装饰 -->
+                    <!-- 背景装饰元素 / Background decoration elements -->
                     <Ellipse Fill="#0066AA"
                              WidthRequest="300"
                              HeightRequest="300"
@@ -33,13 +38,13 @@
                              VerticalOptions="End"
                              Margin="-50,0,0,-50"
                              Opacity="0.2"/>
-                    
-                    <!-- Logo和标题 -->
+
+                    <!-- Logo和标题区域 / Logo and title area -->
                     <VerticalStackLayout VerticalOptions="Center"
                                          HorizontalOptions="Center"
                                          Spacing="10"
                                          Margin="0,30,0,0">
-                        <!-- 应用图标 -->
+                        <!-- 应用图标 / Application icon -->
                         <Frame BackgroundColor="White"
                                WidthRequest="80"
                                HeightRequest="80"
@@ -47,18 +52,18 @@
                                HasShadow="True"
                                Padding="20">
                             <Label Text="📅"
-                                   FontSize="40"
+                                   FontSize="30"
                                    HorizontalOptions="Center"
                                    VerticalOptions="Center"/>
                         </Frame>
-                        
-                        <!-- 应用标题 -->
+
+                        <!-- 应用标题 / Application title -->
                         <Label Text="Scheduler"
                                FontSize="32"
                                FontAttributes="Bold"
                                TextColor="White"
                                HorizontalOptions="Center"/>
-                        <Label Text="Work Management System"
+                        <Label Text="{Binding LocalizedTexts.WorkManagementSystem}"
                                FontSize="16"
                                TextColor="White"
                                Opacity="0.9"
@@ -67,12 +72,12 @@
                 </Grid>
             </Frame>
 
-            <!-- 登录表单区域 -->
-            <VerticalStackLayout Spacing="20" 
+            <!-- 登录表单区域 / Login form area -->
+            <VerticalStackLayout Spacing="20"
                                  Padding="30,40,30,30"
                                  VerticalOptions="FillAndExpand">
-                
-                <!-- 欢迎文本 -->
+
+                <!-- 欢迎文本 / Welcome text -->
                 <VerticalStackLayout Spacing="8" Margin="0,0,0,20">
                     <Label Text="Welcome Back"
                            FontSize="28"
@@ -85,19 +90,25 @@
                            HorizontalOptions="Center"/>
                 </VerticalStackLayout>
 
-                <!-- 用户名输入框 -->
+                <!-- 用户名输入框 / Username input field -->
                 <Frame BackgroundColor="#F8F9FA"
                        HasShadow="False"
                        CornerRadius="12"
                        Padding="0">
-                    <Entry Text="{Binding Username}"
-                           Placeholder="Username"
-                           FontSize="16"
-                           BackgroundColor="Transparent"
-                           TextColor="#1F2937"
-                           PlaceholderColor="#9CA3AF"
-                           Margin="16,12"
-                           Focused="OnUsernameEntryFocused"/>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Entry Grid.Column="0"
+                               x:Name="UsernameEntry"
+                               Text="{Binding Username}"
+                               Placeholder="{Binding LocalizedTexts.Username}"
+                               FontSize="16"
+                               BackgroundColor="Transparent"
+                               TextColor="#1F2937"
+                               PlaceholderColor="#9CA3AF"
+                               Margin="16,12,0,12"
+                               ReturnType="Next"
+                               ClearButtonVisibility="WhileEditing"
+                               Focused="OnUsernameEntryFocused"/>
+                    </Grid>
                 </Frame>
 
                 <!-- 密码输入框 -->
@@ -107,14 +118,19 @@
                        Padding="0">
                     <Grid ColumnDefinitions="*,Auto">
                         <Entry Grid.Column="0"
+                               x:Name="PasswordEntry"
                                Text="{Binding Password}"
-                               Placeholder="Password"
+                               Placeholder="{Binding LocalizedTexts.Password}"
                                IsPassword="{Binding IsPasswordVisible, Converter={StaticResource InverseBoolConverter}}"
                                FontSize="16"
                                BackgroundColor="Transparent"
                                TextColor="#1F2937"
                                PlaceholderColor="#9CA3AF"
                                Margin="16,12,0,12"
+                               Keyboard="Default"
+                               ReturnType="Done"
+                               InputTransparent="False"
+                               ClearButtonVisibility="WhileEditing"
                                Focused="OnPasswordEntryFocused"/>
                         <Button Grid.Column="1"
                                 Text="👁️"
@@ -131,13 +147,13 @@
                     <StackLayout Grid.Column="0" Orientation="Horizontal" Spacing="8">
                         <CheckBox IsChecked="{Binding RememberMe}"
                                   Color="#007ACC"/>
-                        <Label Text="Remember me"
+                        <Label Text="{Binding LocalizedTexts.RememberMe}"
                                FontSize="14"
                                TextColor="#6B7280"
                                VerticalOptions="Center"/>
                     </StackLayout>
                     <Button Grid.Column="1"
-                            Text="Forgot Password?"
+                            Text="{Binding LocalizedTexts.ForgotPassword}"
                             BackgroundColor="Transparent"
                             TextColor="#007ACC"
                             FontSize="14"
@@ -145,7 +161,7 @@
                 </Grid>
 
                 <!-- 登录按钮 -->
-                <Button Text="Login"
+                <Button Text="{Binding LocalizedTexts.Login}"
                         BackgroundColor="#007ACC"
                         TextColor="White"
                         FontSize="18"
@@ -170,14 +186,18 @@
                              Margin="0,30,0,0">
                     <Label Text="Don't have an account?"
                            FontSize="14"
-                           TextColor="#6B7280"/>
-                    <Button Text="Sign Up"
+                           TextColor="#6B7280"
+                            VerticalOptions="Center"/>   
+                    <!--该位置因为按钮不能水平线一致，于是询问了ai -->
+                    <Button Text="  Sign Up  "
                             BackgroundColor="Transparent"
                             TextColor="#007ACC"
                             FontSize="14"
                             FontAttributes="Bold"
                             Padding="0"
-                            Command="{Binding RegisterCommand}"/>
+                            Command="{Binding RegisterCommand}"
+                           
+                            />
                 </StackLayout>
 
                 <!-- 底部空间 -->

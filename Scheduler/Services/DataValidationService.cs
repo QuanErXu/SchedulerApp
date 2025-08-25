@@ -1,61 +1,66 @@
-using Scheduler.Models;
-using System.Text.RegularExpressions;
+// 引入必要的命名空间 / Import necessary namespaces
+using Scheduler.Models;                // 数据模型 / Data models
+using System.Text.RegularExpressions; // 正则表达式 / Regular expressions
 
 namespace Scheduler.Services
 {
     /// <summary>
-    /// 数据验证服务
+    /// 数据验证服务 / Data Validation Service
+    /// 负责验证用户输入数据的有效性和完整性
+    /// Responsible for validating the validity and completeness of user input data
     /// </summary>
     public class DataValidationService
     {
+        // 数据库服务实例 / Database service instance
         private readonly DatabaseService _databaseService;
 
+        /// <summary>
+        /// 构造函数 / Constructor
+        /// 初始化数据验证服务 / Initialize data validation service
+        /// </summary>
+        /// <param name="databaseService">数据库服务 / Database service</param>
         public DataValidationService(DatabaseService databaseService)
         {
             _databaseService = databaseService;
         }
 
         /// <summary>
-        /// 验证雇主数据
+        /// 验证雇主数据 / Validate employer data
+        /// 检查雇主信息的完整性和有效性
+        /// Check completeness and validity of employer information
         /// </summary>
+        /// <param name="employer">雇主对象 / Employer object</param>
+        /// <returns>验证结果 / Validation result</returns>
         public async Task<ValidationResult> ValidateEmployerAsync(Employer employer)
         {
             var result = new ValidationResult();
 
-            // 必填字段验证
+            // 必填字段验证 / Required field validation
             if (string.IsNullOrWhiteSpace(employer.Name))
             {
-                result.AddError("雇主名称不能为空");
+                result.AddError("雇主名称不能为空 / Employer name cannot be empty");
             }
             else if (employer.Name.Length > 100)
             {
-                result.AddError("雇主名称不能超过100个字符");
+                result.AddError("雇主名称不能超过100个字符 / Employer name cannot exceed 100 characters");
             }
 
-            // 时薪验证
+            // 时薪验证 / Hourly rate validation
             if (employer.HourlyRate <= 0)
             {
-                result.AddError("时薪必须大于0");
+                result.AddError("时薪必须大于0 / Hourly rate must be greater than 0");
             }
             else if (employer.HourlyRate > 1000)
             {
-                result.AddWarning("时薪超过1000，请确认是否正确");
+                result.AddWarning("时薪超过1000，请确认是否正确 / Hourly rate exceeds 1000, please confirm if correct");
             }
 
-            // 加班倍率验证
-            if (employer.OvertimeMultiplier < 1.0m)
-            {
-                result.AddError("加班倍率不能小于1.0");
-            }
-            else if (employer.OvertimeMultiplier > 3.0m)
-            {
-                result.AddWarning("加班倍率超过3.0，请确认是否正确");
-            }
+            // 加班倍率验证已移除 / Overtime multiplier validation removed
 
-            // 支付周期验证
+            // 支付周期验证 / Payment cycle validation
             if (employer.PaymentCycleDays <= 0)
             {
-                result.AddError("支付周期必须大于0天");
+                result.AddError("支付周期必须大于0天 / Payment cycle must be greater than 0 days");
             }
             else if (employer.PaymentCycleDays > 365)
             {
